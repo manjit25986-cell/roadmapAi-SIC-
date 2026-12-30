@@ -2,6 +2,9 @@ import prisma from "../config/db.config.js";
 import { generateRoadmap } from "../services/ai/gemini.service.js";
 import { randomUUID } from "crypto";
 
+// max AI generations per user in any 24 hours (failed ones do not count)
+const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT) || 5;
+
 // Generate unique slug
 function createSlug(title) {
   const slug = title
@@ -31,13 +34,34 @@ export const generateRoadmapController = async (req, res) => {
     // 2. Create AI request record (user is set by the auth middleware)
     const user = res.locals.user;
 
-    const aiRequest = await prisma.aiRequest.create({
-      data: {
-        userId: user.id,
-        prompt: JSON.stringify(req.body),
-        status: "PENDING",
-      },
+    // the per-user lock stops parallel requests from slipping past the limit
+    const aiRequest = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`;
+
+      const used = await tx.aiRequest.count({
+        where: {
+          userId: user.id,
+          status: { not: "FAILED" },
+          createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+        },
+      });
+      if (used >= DAILY_LIMIT) return null;
+
+      return tx.aiRequest.create({
+        data: {
+          userId: user.id,
+          prompt: JSON.stringify(req.body),
+          status: "PENDING",
+        },
+      });
     });
+
+    if (!aiRequest) {
+      return res.status(429).json({
+        success: false,
+        message: `Daily limit of ${DAILY_LIMIT} roadmap generations reached. Try again later.`,
+      });
+    }
 
     aiRequestId = aiRequest.id;
 

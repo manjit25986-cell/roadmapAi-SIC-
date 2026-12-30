@@ -7,13 +7,131 @@ const ai = new Groq({
 
 const MODEL = "openai/gpt-oss-20b";
 
-// Validate generated roadmap structure
+// ------------------------------------------
+// ROADMAP JSON SCHEMA
+// ------------------------------------------
+
+const roadmapSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    title: {
+      type: "string",
+    },
+    description: {
+      type: "string",
+    },
+    tags: {
+      type: "array",
+      items: {
+        type: "string",
+      },
+    },
+    topics: {
+      type: "array",
+      minItems: 1,
+      maxItems: 80,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          key: {
+            type: "string",
+          },
+          title: {
+            type: "string",
+          },
+          kind: {
+            type: "string",
+            enum: ["MAIN", "SUBTOPIC", "CHECKPOINT"],
+          },
+          content: {
+            type: "string",
+          },
+          x: {
+            type: "number",
+          },
+          y: {
+            type: "number",
+          },
+          dependencies: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          resources: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                title: {
+                  type: "string",
+                },
+                url: {
+                  type: "string",
+                },
+                format: {
+                  type: "string",
+                  enum: [
+                    "ARTICLE",
+                    "VIDEO",
+                    "COURSE",
+                    "DOCS",
+                    "BOOK",
+                  ],
+                },
+                isFree: {
+                  type: "boolean",
+                },
+              },
+              required: [
+                "title",
+                "url",
+                "format",
+                "isFree",
+              ],
+            },
+          },
+        },
+        required: [
+          "key",
+          "title",
+          "kind",
+          "content",
+          "x",
+          "y",
+          "dependencies",
+          "resources",
+        ],
+      },
+    },
+  },
+  required: [
+    "title",
+    "description",
+    "tags",
+    "topics",
+  ],
+};
+
+// ------------------------------------------
+// GRAPH VALIDATION
+// ------------------------------------------
+
 function validateGraph(topics) {
   const topicMap = new Map();
 
   for (const topic of topics) {
-    if (!topic.key || topicMap.has(topic.key)) {
-      throw new Error(`Invalid or duplicate topic key: ${topic.key}`);
+    if (
+      typeof topic.key !== "string" ||
+      !topic.key.trim() ||
+      topicMap.has(topic.key)
+    ) {
+      throw new Error(
+        `Invalid or duplicate topic key: ${topic.key}`
+      );
     }
 
     topicMap.set(topic.key, topic);
@@ -22,22 +140,29 @@ function validateGraph(topics) {
   for (const topic of topics) {
     for (const dependency of topic.dependencies) {
       if (!topicMap.has(dependency)) {
-        throw new Error(`Unknown dependency: ${dependency}`);
+        throw new Error(
+          `Unknown dependency: ${dependency}`
+        );
       }
 
       if (dependency === topic.key) {
-        throw new Error("A topic cannot depend on itself");
+        throw new Error(
+          "A topic cannot depend on itself"
+        );
       }
     }
   }
 
   // Detect circular dependencies
+
   const visited = new Set();
   const active = new Set();
 
   function dfs(key) {
     if (active.has(key)) {
-      throw new Error("Circular dependency detected");
+      throw new Error(
+        "Circular dependency detected"
+      );
     }
 
     if (visited.has(key)) return;
@@ -59,8 +184,10 @@ function validateGraph(topics) {
   }
 }
 
+// ------------------------------------------
+// ROADMAP VALIDATION
+// ------------------------------------------
 
-// Validate roadmap data
 function validateRoadmap(roadmap) {
   if (
     !roadmap ||
@@ -77,10 +204,16 @@ function validateRoadmap(roadmap) {
   }
 
   if (roadmap.topics.length > 80) {
-    throw new Error("Generated roadmap contains too many topics");
+    throw new Error(
+      "Generated roadmap contains too many topics"
+    );
   }
 
-  const validKinds = ["MAIN", "SUBTOPIC", "CHECKPOINT"];
+  const validKinds = [
+    "MAIN",
+    "SUBTOPIC",
+    "CHECKPOINT",
+  ];
 
   const validFormats = [
     "ARTICLE",
@@ -92,8 +225,9 @@ function validateRoadmap(roadmap) {
 
   for (const topic of roadmap.topics) {
     if (
-      !topic.key ||
-      !topic.title ||
+      typeof topic.key !== "string" ||
+      !topic.key.trim() ||
+      typeof topic.title !== "string" ||
       !validKinds.includes(topic.kind) ||
       typeof topic.content !== "string" ||
       typeof topic.x !== "number" ||
@@ -103,7 +237,17 @@ function validateRoadmap(roadmap) {
       !Array.isArray(topic.dependencies) ||
       !Array.isArray(topic.resources)
     ) {
-      throw new Error(`Invalid topic structure: ${topic.key}`);
+      throw new Error(
+        `Invalid topic structure: ${topic.key}`
+      );
+    }
+
+    for (const dependency of topic.dependencies) {
+      if (typeof dependency !== "string") {
+        throw new Error(
+          `Invalid dependency in topic: ${topic.key}`
+        );
+      }
     }
 
     for (const resource of topic.resources) {
@@ -113,7 +257,23 @@ function validateRoadmap(roadmap) {
         !validFormats.includes(resource.format) ||
         typeof resource.isFree !== "boolean"
       ) {
-        throw new Error(`Invalid resource in topic: ${topic.key}`);
+        throw new Error(
+          `Invalid resource in topic: ${topic.key}`
+        );
+      }
+
+      if (resource.url) {
+        try {
+          const url = new URL(resource.url);
+
+          if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("Invalid URL protocol");
+          }
+        } catch {
+          throw new Error(
+            `Invalid resource URL in topic: ${topic.key}`
+          );
+        }
       }
     }
   }
@@ -121,8 +281,10 @@ function validateRoadmap(roadmap) {
   validateGraph(roadmap.topics);
 }
 
+// ------------------------------------------
+// GENERATE ROADMAP
+// ------------------------------------------
 
-// Generate roadmap
 export async function generateRoadmap(input) {
   const {
     goal,
@@ -132,89 +294,89 @@ export async function generateRoadmap(input) {
     preferences = "",
   } = input;
 
-  if (!goal || typeof goal !== "string") {
+  if (!goal || typeof goal !== "string" || !goal.trim()) {
     throw new Error("Learning goal is required");
   }
 
   const systemInstruction = `
-You are an expert learning roadmap designer.
+You are an expert learning roadmap architect.
 
-Create detailed, practical and logically connected learning roadmaps.
+Your job is to generate structured, practical,
+high-quality learning roadmaps.
 
-ROADMAP RULES:
+ROADMAP REQUIREMENTS:
 
-1. Start from fundamentals and progress to advanced concepts.
-2. Include practical projects and checkpoints.
-3. Use MAIN for major sections.
-4. Use SUBTOPIC for individual learning concepts.
-5. Use CHECKPOINT for projects, assessments and milestones.
-6. Dependencies must reference existing topic keys.
-7. Dependencies represent prerequisites.
-8. Never create circular dependencies.
-9. Every topic must have a unique key.
-10. Give every topic meaningful numerical x and y coordinates.
-11. Add useful learning resources when possible.
-12. Never invent resource URLs. If unsure, return an empty resources array.
-13. Avoid unnecessary or repetitive topics.
-14. Make the roadmap realistic for the given weekly study hours.
-15. Every topic must contain all required fields.
-16. Use empty arrays when there are no dependencies or resources.
+1. Start with fundamentals.
+2. Progress gradually toward advanced concepts.
+3. Divide the roadmap into MAIN sections.
+4. Use SUBTOPIC for individual concepts.
+5. Use CHECKPOINT for projects and assessments.
+6. Give every topic a unique, descriptive key.
+7. Dependencies must reference existing topic keys.
+8. Dependencies must represent actual prerequisites.
+9. Never create circular dependencies.
+10. Give every topic numerical x and y coordinates.
+11. Use logical coordinates for a readable graph.
+12. Include practical projects.
+13. Add useful learning resources only when confident.
+14. Never invent resource URLs.
+15. If a resource URL is uncertain, use an empty resources array.
+16. Make the roadmap realistic for the given study hours.
+17. Avoid repetitive or unnecessary topics.
+18. Include all required fields.
+19. Use empty arrays when no dependencies or resources exist.
 
-RESPONSE FORMAT:
+DEPENDENCY RULES:
 
-Return ONLY valid JSON.
+- The first topic should normally have no dependencies.
+- A topic must not depend on itself.
+- Every dependency must match an existing topic key.
+- Do not create circular dependencies.
+- Topics should follow a logical learning sequence.
 
-Use exactly this structure:
+COORDINATE RULES:
 
-{
-  "title": "Roadmap title",
-  "description": "Roadmap description",
-  "tags": ["tag1", "tag2"],
-  "topics": [
-    {
-      "key": "unique_key",
-      "title": "Topic title",
-      "kind": "MAIN",
-      "content": "Detailed explanation",
-      "x": 0,
-      "y": 0,
-      "dependencies": [],
-      "resources": [
-        {
-          "title": "Resource title",
-          "url": "https://example.com",
-          "format": "ARTICLE",
-          "isFree": true
-        }
-      ]
-    }
-  ]
-}
+- Use x to represent progression through the roadmap.
+- Use y to separate parallel topics.
+- Use consistent spacing.
+- Do not assign identical coordinates to every topic.
 
-Allowed topic kinds:
-MAIN, SUBTOPIC, CHECKPOINT
+OUTPUT RULES:
 
-Allowed resource formats:
-ARTICLE, VIDEO, COURSE, DOCS, BOOK
-
-Do not include Markdown code fences.
-Do not include any text outside JSON.
+Return only one valid JSON object.
+Do not include Markdown.
+Do not include explanations outside JSON.
+Follow the supplied JSON schema exactly.
 `;
 
   const userPrompt = `
-Create a learning roadmap with these requirements:
+Generate a complete learning roadmap.
 
-Goal: ${goal}
-Experience level: ${experienceLevel}
-Weekly study hours: ${weeklyHours}
-Duration: ${duration}
-Preferences: ${preferences}
+LEARNING GOAL:
+${goal}
 
-Make the roadmap detailed and suitable for someone
-who wants to learn through practical projects.
+EXPERIENCE LEVEL:
+${experienceLevel}
 
-Ensure that the learning sequence is logical
-and all dependencies are valid.
+WEEKLY STUDY HOURS:
+${weeklyHours}
+
+DURATION:
+${duration}
+
+LEARNING PREFERENCES:
+${preferences || "No specific preferences"}
+
+Create a practical roadmap with:
+- Fundamentals and prerequisites.
+- Intermediate and advanced concepts.
+- Hands-on projects.
+- Assessment checkpoints.
+- Logical topic dependencies.
+- Useful learning resources where available.
+
+Ensure that the roadmap is achievable within
+the specified study schedule.
 `;
 
   try {
@@ -232,17 +394,38 @@ and all dependencies are valid.
         },
       ],
 
-      temperature: 0.4,
+      temperature: 0.3,
+
+      max_completion_tokens: 12000,
 
       response_format: {
-        type: "json_object",
+        type: "json_schema",
+        json_schema: {
+          name: "learning_roadmap",
+          strict: true,
+          schema: roadmapSchema,
+        },
       },
     });
 
-    const content = response.choices[0]?.message?.content;
+    const choice = response.choices?.[0];
 
-    if (!content) {
-      throw new Error("Groq returned an empty response");
+    if (!choice) {
+      throw new Error("Groq returned no choices");
+    }
+
+    if (choice.finish_reason === "length") {
+      throw new Error(
+        "Roadmap generation was truncated. Reduce roadmap complexity or increase the token limit."
+      );
+    }
+
+    const content = choice.message?.content;
+
+    if (!content || typeof content !== "string") {
+      throw new Error(
+        "Groq returned an empty or invalid response"
+      );
     }
 
     let roadmap;
@@ -250,7 +433,11 @@ and all dependencies are valid.
     try {
       roadmap = JSON.parse(content);
     } catch {
-      throw new Error("Groq returned invalid JSON");
+      console.error("Invalid AI JSON:", content);
+
+      throw new Error(
+        "Groq returned invalid JSON"
+      );
     }
 
     validateRoadmap(roadmap);
@@ -261,7 +448,10 @@ and all dependencies are valid.
     };
 
   } catch (error) {
-    console.error("Roadmap generation failed:", error.message);
+    console.error(
+      "Roadmap generation failed:",
+      error.message
+    );
 
     throw error;
   }
