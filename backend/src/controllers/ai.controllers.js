@@ -1,0 +1,181 @@
+import prisma from "../config/db.config.js";
+import { generateRoadmap } from "../services/ai/gemini.service.js";
+import { randomUUID } from "crypto";
+
+// Generate unique slug
+function createSlug(title) {
+  const slug = title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  return `${slug}-${randomUUID().slice(0, 8)}`;
+}
+
+export const generateRoadmapController = async (req, res) => {
+  let aiRequestId;
+
+  try {
+    const { goal, experienceLevel, weeklyHours, duration, preferences } =
+      req.body ?? {};
+
+    // 1. Validate input
+    if (!goal || typeof goal !== "string" || !goal.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Goal is required",
+      });
+    }
+
+    // 2. Create AI request record (user is set by the auth middleware)
+    const user = res.locals.user;
+
+    const aiRequest = await prisma.aiRequest.create({
+      data: {
+        userId: user.id,
+        prompt: JSON.stringify(req.body),
+        status: "PENDING",
+      },
+    });
+
+    aiRequestId = aiRequest.id;
+
+    // 3. Generate roadmap using Gemini
+    const { roadmap, tokensUsed } = await generateRoadmap({
+      goal,
+      experienceLevel,
+      weeklyHours,
+      duration,
+      preferences,
+    });
+
+    // 4. Save roadmap and related data
+    const savedRoadmap = await prisma.$transaction(
+      async (tx) => {
+        const newRoadmap = await tx.roadmap.create({
+          data: {
+            creatorId: user.id,
+            title: roadmap.title,
+            slug: createSlug(roadmap.title),
+            description: roadmap.description,
+            visibility: "PRIVATE",
+            isOfficial: false,
+          },
+        });
+
+        // Map Gemini topic keys to database IDs
+        const topicIdMap = new Map();
+
+        for (const topic of roadmap.topics) {
+          const createdTopic = await tx.topic.create({
+            data: {
+              roadmapId: newRoadmap.id,
+              title: topic.title,
+              kind: topic.kind,
+              content: topic.content,
+              x: topic.x,
+              y: topic.y,
+            },
+          });
+
+          topicIdMap.set(topic.key, createdTopic.id);
+        }
+
+        // Create topic links
+        for (const topic of roadmap.topics) {
+          for (const dependency of new Set(topic.dependencies)) {
+            await tx.topicLink.create({
+              data: {
+                roadmapId: newRoadmap.id,
+                fromTopicId: topicIdMap.get(dependency),
+                toTopicId: topicIdMap.get(topic.key),
+                isOptional: false,
+              },
+            });
+          }
+        }
+
+        // Create resources
+        for (const topic of roadmap.topics) {
+          const topicId = topicIdMap.get(topic.key);
+
+          for (const [position, resource] of topic.resources.entries()) {
+            await tx.resource.create({
+              data: {
+                topicId,
+                title: resource.title,
+                url: resource.url,
+                format: resource.format,
+                isFree: resource.isFree,
+                position,
+              },
+            });
+          }
+        }
+
+        // Create tags and connect them to roadmap
+        const uniqueTags = [
+          ...new Set(
+            roadmap.tags.map((tag) => tag.trim().toLowerCase()).filter(Boolean)
+          ),
+        ];
+
+        for (const name of uniqueTags) {
+          const tag = await tx.tag.upsert({
+            where: { name },
+            update: {},
+            create: { name },
+          });
+
+          await tx.roadmapTag.create({
+            data: { roadmapId: newRoadmap.id, tagId: tag.id },
+          });
+        }
+
+        return newRoadmap;
+      },
+      { maxWait: 10000, timeout: 30000 }
+    );
+
+    // 5. Update AI request status
+    await prisma.aiRequest.update({
+      where: { id: aiRequestId },
+      data: {
+        status: "COMPLETED",
+        roadmapId: savedRoadmap.id,
+        tokensUsed,
+      },
+    });
+
+    // 6. Send response
+    return res.status(201).json({
+      success: true,
+      message: "Roadmap generated successfully",
+      data: {
+        roadmapId: savedRoadmap.id,
+        title: savedRoadmap.title,
+        slug: savedRoadmap.slug,
+      },
+    });
+  } catch (error) {
+    console.error("Roadmap generation error:", error);
+
+    // Mark AI request as failed
+    if (aiRequestId) {
+      try {
+        await prisma.aiRequest.update({
+          where: { id: aiRequestId },
+          data: { status: "FAILED", errorMessage: error.message },
+        });
+      } catch (updateError) {
+        console.error("Failed to update AI request:", updateError);
+      }
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to generate roadmap. Please try again.",
+    });
+  }
+};

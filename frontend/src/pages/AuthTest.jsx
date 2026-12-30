@@ -38,6 +38,19 @@ export default function AuthTest() {
       <button onClick={() => run(callMe)}>Call /api/me</button>
       <button onClick={() => run(getToken)}>Show token for Postman</button>
       <button onClick={() => run(async () => { await logout(); return ""; })}>Sign out</button>
+      <button
+        onClick={() =>
+          run(async () =>
+            JSON.stringify(
+              await api("/ai/generate-roadmap", { goal: "Become a backend developer" }),
+              null,
+              2
+            )
+          )
+        }
+      >
+        Generate roadmap
+      </button>
       <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{result}</pre>
     </>
   );

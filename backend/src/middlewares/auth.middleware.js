@@ -1,0 +1,37 @@
+import { firebaseAuth } from "../config/firebase.config.js";
+import  prisma  from "../config/db.config.js";
+import { HttpError } from "../utils/http-error.js";
+
+const authenticate = (required) => async (req, res, next) => {
+  const header = req.headers.authorization;
+
+  // public routes may be visited without a token
+  if (!header && !required) return next();
+  if (!header?.startsWith("Bearer ")) throw new HttpError(401, "Missing token");
+
+  let token;
+  try {
+    token = await firebaseAuth.verifyIdToken(header.slice(7));
+  } catch {
+    throw new HttpError(401, "Invalid or expired token");
+  }
+
+  if (!token.email) throw new HttpError(403, "An email address is required");
+
+  // find the user, or create them on first login
+  res.locals.user = await prisma.user.upsert({
+    where: { firebaseUid: token.uid },
+    update: {},
+    create: {
+      firebaseUid: token.uid,
+      email: token.email,
+      fullName: token.name,
+      photoUrl: token.picture,
+    },
+  });
+
+  next();
+};
+
+export const requireAuth = authenticate(true);
+export const optionalAuth = authenticate(false);
