@@ -1,8 +1,9 @@
 import prisma from "../config/db.config.js";
 import { generateRoadmap } from "../services/ai/gemini.service.js";
 import { randomUUID } from "crypto";
+import { scheduleTopics } from "../utils/schedule.js";
 
-// max AI generations per user in any 24 hours (failed ones do not count)
+// Max AI generations per user in 24 hours
 const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT) || 5;
 
 // Generate unique slug
@@ -16,27 +17,38 @@ function createSlug(title) {
   return `${slug}-${randomUUID().slice(0, 8)}`;
 }
 
+// Whole number between 1 and max, or the fallback
+function toLimit(value, fallback, max) {
+  const number = Math.round(Number(value));
+  return number >= 1 ? Math.min(number, max) : fallback;
+}
+
 export const generateRoadmapController = async (req, res) => {
   let aiRequestId;
 
   try {
-    const { goal, experienceLevel, weeklyHours, duration, preferences } =
+    const { goal, experienceLevel, weeklyHours, durationWeeks, preferences } =
       req.body ?? {};
 
     // 1. Validate input
     if (!goal || typeof goal !== "string" || !goal.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: "Goal is required",
-      });
+      return res.status(400).json({ success: false, message: "Goal is required" });
     }
 
-    // 2. Create AI request record (user is set by the auth middleware)
+    const hoursPerWeek = toLimit(weeklyHours, 10, 80);
+    const weeks = toLimit(durationWeeks, 24, 104);
+
     const user = res.locals.user;
 
-    // the per-user lock stops parallel requests from slipping past the limit
+    if (!user?.id) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    // 2. Check daily limit and create AI request
     const aiRequest = await prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`;
+      await tx.$executeRaw`
+        SELECT pg_advisory_xact_lock(hashtext(${user.id}))
+      `;
 
       const used = await tx.aiRequest.count({
         where: {
@@ -45,6 +57,7 @@ export const generateRoadmapController = async (req, res) => {
           createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
         },
       });
+
       if (used >= DAILY_LIMIT) return null;
 
       return tx.aiRequest.create({
@@ -65,16 +78,19 @@ export const generateRoadmapController = async (req, res) => {
 
     aiRequestId = aiRequest.id;
 
-    // 3. Generate roadmap using Gemini
+    // 3. Generate with Groq (kept outside any database transaction)
     const { roadmap, tokensUsed } = await generateRoadmap({
-      goal,
+      goal: goal.trim(),
       experienceLevel,
-      weeklyHours,
-      duration,
+      weeklyHours: hoursPerWeek,
+      durationWeeks: weeks,
       preferences,
     });
 
-    // 4. Save roadmap and related data
+    // Fit topics into the user's weeks
+    scheduleTopics(roadmap.topics, hoursPerWeek, weeks);
+
+    // 4. Save roadmap
     const savedRoadmap = await prisma.$transaction(
       async (tx) => {
         const newRoadmap = await tx.roadmap.create({
@@ -83,12 +99,13 @@ export const generateRoadmapController = async (req, res) => {
             title: roadmap.title,
             slug: createSlug(roadmap.title),
             description: roadmap.description,
+            weeklyHours: hoursPerWeek,
+            durationWeeks: weeks,
             visibility: "PRIVATE",
             isOfficial: false,
           },
         });
 
-        // Map Gemini topic keys to database IDs
         const topicIdMap = new Map();
 
         for (const topic of roadmap.topics) {
@@ -100,92 +117,102 @@ export const generateRoadmapController = async (req, res) => {
               content: topic.content,
               x: topic.x,
               y: topic.y,
+              estimatedHours: topic.estimatedHours,
+              startWeek: topic.startWeek,
+              endWeek: topic.endWeek,
             },
           });
 
           topicIdMap.set(topic.key, createdTopic.id);
         }
 
-        // Create topic links
-        for (const topic of roadmap.topics) {
-          for (const dependency of new Set(topic.dependencies)) {
-            await tx.topicLink.create({
-              data: {
-                roadmapId: newRoadmap.id,
-                fromTopicId: topicIdMap.get(dependency),
-                toTopicId: topicIdMap.get(topic.key),
-                isOptional: false,
-              },
-            });
-          }
-        }
+        const topicLinks = [];
+        const resources = [];
 
-        // Create resources
         for (const topic of roadmap.topics) {
           const topicId = topicIdMap.get(topic.key);
 
+          for (const dependency of new Set(topic.dependencies)) {
+            topicLinks.push({
+              roadmapId: newRoadmap.id,
+              fromTopicId: topicIdMap.get(dependency),
+              toTopicId: topicId,
+              isOptional: false,
+            });
+          }
+
           for (const [position, resource] of topic.resources.entries()) {
-            await tx.resource.create({
-              data: {
-                topicId,
-                title: resource.title,
-                url: resource.url,
-                format: resource.format,
-                isFree: resource.isFree,
-                position,
-              },
+            resources.push({
+              topicId,
+              title: resource.title,
+              url: resource.url,
+              format: resource.format,
+              isFree: resource.isFree,
+              position,
             });
           }
         }
 
-        // Create tags and connect them to roadmap
+        if (topicLinks.length > 0) {
+          await tx.topicLink.createMany({ data: topicLinks });
+        }
+
+        if (resources.length > 0) {
+          await tx.resource.createMany({ data: resources });
+        }
+
         const uniqueTags = [
           ...new Set(
             roadmap.tags.map((tag) => tag.trim().toLowerCase()).filter(Boolean)
           ),
         ];
 
-        for (const name of uniqueTags) {
-          const tag = await tx.tag.upsert({
-            where: { name },
-            update: {},
-            create: { name },
+        if (uniqueTags.length > 0) {
+          await tx.tag.createMany({
+            data: uniqueTags.map((name) => ({ name })),
+            skipDuplicates: true,
           });
 
-          await tx.roadmapTag.create({
-            data: { roadmapId: newRoadmap.id, tagId: tag.id },
+          const tags = await tx.tag.findMany({
+            where: { name: { in: uniqueTags } },
+            select: { id: true },
+          });
+
+          await tx.roadmapTag.createMany({
+            data: tags.map((tag) => ({ roadmapId: newRoadmap.id, tagId: tag.id })),
+            skipDuplicates: true,
           });
         }
 
         return newRoadmap;
       },
-      { maxWait: 10000, timeout: 30000 }
+      { maxWait: 10000, timeout: 60000 }
     );
 
     // 5. Update AI request status
     await prisma.aiRequest.update({
       where: { id: aiRequestId },
-      data: {
-        status: "COMPLETED",
-        roadmapId: savedRoadmap.id,
-        tokensUsed,
+      data: { status: "COMPLETED", roadmapId: savedRoadmap.id, tokensUsed },
+    });
+
+    // 6. Send the full roadmap
+    const fullRoadmap = await prisma.roadmap.findUnique({
+      where: { id: savedRoadmap.id },
+      include: {
+        topics: { include: { resources: { orderBy: { position: "asc" } } } },
+        topicLinks: true,
+        tags: { include: { tag: true } },
       },
     });
 
-    // 6. Send response
     return res.status(201).json({
       success: true,
       message: "Roadmap generated successfully",
-      data: {
-        roadmapId: savedRoadmap.id,
-        title: savedRoadmap.title,
-        slug: savedRoadmap.slug,
-      },
+      data: fullRoadmap,
     });
   } catch (error) {
     console.error("Roadmap generation error:", error);
 
-    // Mark AI request as failed
     if (aiRequestId) {
       try {
         await prisma.aiRequest.update({

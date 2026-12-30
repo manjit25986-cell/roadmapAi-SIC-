@@ -29,11 +29,17 @@ export type AggregateTopic = {
 export type TopicAvgAggregateOutputType = {
   x: number | null
   y: number | null
+  estimatedHours: number | null
+  startWeek: number | null
+  endWeek: number | null
 }
 
 export type TopicSumAggregateOutputType = {
   x: number | null
   y: number | null
+  estimatedHours: number | null
+  startWeek: number | null
+  endWeek: number | null
 }
 
 export type TopicMinAggregateOutputType = {
@@ -44,6 +50,9 @@ export type TopicMinAggregateOutputType = {
   content: string | null
   x: number | null
   y: number | null
+  estimatedHours: number | null
+  startWeek: number | null
+  endWeek: number | null
 }
 
 export type TopicMaxAggregateOutputType = {
@@ -54,6 +63,9 @@ export type TopicMaxAggregateOutputType = {
   content: string | null
   x: number | null
   y: number | null
+  estimatedHours: number | null
+  startWeek: number | null
+  endWeek: number | null
 }
 
 export type TopicCountAggregateOutputType = {
@@ -64,6 +76,9 @@ export type TopicCountAggregateOutputType = {
   content: number
   x: number
   y: number
+  estimatedHours: number
+  startWeek: number
+  endWeek: number
   _all: number
 }
 
@@ -71,11 +86,17 @@ export type TopicCountAggregateOutputType = {
 export type TopicAvgAggregateInputType = {
   x?: true
   y?: true
+  estimatedHours?: true
+  startWeek?: true
+  endWeek?: true
 }
 
 export type TopicSumAggregateInputType = {
   x?: true
   y?: true
+  estimatedHours?: true
+  startWeek?: true
+  endWeek?: true
 }
 
 export type TopicMinAggregateInputType = {
@@ -86,6 +107,9 @@ export type TopicMinAggregateInputType = {
   content?: true
   x?: true
   y?: true
+  estimatedHours?: true
+  startWeek?: true
+  endWeek?: true
 }
 
 export type TopicMaxAggregateInputType = {
@@ -96,6 +120,9 @@ export type TopicMaxAggregateInputType = {
   content?: true
   x?: true
   y?: true
+  estimatedHours?: true
+  startWeek?: true
+  endWeek?: true
 }
 
 export type TopicCountAggregateInputType = {
@@ -106,6 +133,9 @@ export type TopicCountAggregateInputType = {
   content?: true
   x?: true
   y?: true
+  estimatedHours?: true
+  startWeek?: true
+  endWeek?: true
   _all?: true
 }
 
@@ -203,6 +233,9 @@ export type TopicGroupByOutputType = {
   content: string | null
   x: number
   y: number
+  estimatedHours: number | null
+  startWeek: number | null
+  endWeek: number | null
   _count: TopicCountAggregateOutputType | null
   _avg: TopicAvgAggregateOutputType | null
   _sum: TopicSumAggregateOutputType | null
@@ -236,6 +269,9 @@ export type TopicWhereInput = {
   content?: Prisma.StringNullableFilter<"Topic"> | string | null
   x?: Prisma.FloatFilter<"Topic"> | number
   y?: Prisma.FloatFilter<"Topic"> | number
+  estimatedHours?: Prisma.IntNullableFilter<"Topic"> | number | null
+  startWeek?: Prisma.IntNullableFilter<"Topic"> | number | null
+  endWeek?: Prisma.IntNullableFilter<"Topic"> | number | null
   roadmap?: Prisma.XOR<Prisma.RoadmapScalarRelationFilter, Prisma.RoadmapWhereInput>
   outgoing?: Prisma.TopicLinkListRelationFilter
   incoming?: Prisma.TopicLinkListRelationFilter
@@ -251,6 +287,9 @@ export type TopicOrderByWithRelationInput = {
   content?: Prisma.SortOrderInput | Prisma.SortOrder
   x?: Prisma.SortOrder
   y?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  startWeek?: Prisma.SortOrderInput | Prisma.SortOrder
+  endWeek?: Prisma.SortOrderInput | Prisma.SortOrder
   roadmap?: Prisma.RoadmapOrderByWithRelationInput
   outgoing?: Prisma.TopicLinkOrderByRelationAggregateInput
   incoming?: Prisma.TopicLinkOrderByRelationAggregateInput
@@ -269,6 +308,9 @@ export type TopicWhereUniqueInput = Prisma.AtLeast<{
   content?: Prisma.StringNullableFilter<"Topic"> | string | null
   x?: Prisma.FloatFilter<"Topic"> | number
   y?: Prisma.FloatFilter<"Topic"> | number
+  estimatedHours?: Prisma.IntNullableFilter<"Topic"> | number | null
+  startWeek?: Prisma.IntNullableFilter<"Topic"> | number | null
+  endWeek?: Prisma.IntNullableFilter<"Topic"> | number | null
   roadmap?: Prisma.XOR<Prisma.RoadmapScalarRelationFilter, Prisma.RoadmapWhereInput>
   outgoing?: Prisma.TopicLinkListRelationFilter
   incoming?: Prisma.TopicLinkListRelationFilter
@@ -284,6 +326,9 @@ export type TopicOrderByWithAggregationInput = {
   content?: Prisma.SortOrderInput | Prisma.SortOrder
   x?: Prisma.SortOrder
   y?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  startWeek?: Prisma.SortOrderInput | Prisma.SortOrder
+  endWeek?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TopicCountOrderByAggregateInput
   _avg?: Prisma.TopicAvgOrderByAggregateInput
   _max?: Prisma.TopicMaxOrderByAggregateInput
@@ -302,6 +347,9 @@ export type TopicScalarWhereWithAggregatesInput = {
   content?: Prisma.StringNullableWithAggregatesFilter<"Topic"> | string | null
   x?: Prisma.FloatWithAggregatesFilter<"Topic"> | number
   y?: Prisma.FloatWithAggregatesFilter<"Topic"> | number
+  estimatedHours?: Prisma.IntNullableWithAggregatesFilter<"Topic"> | number | null
+  startWeek?: Prisma.IntNullableWithAggregatesFilter<"Topic"> | number | null
+  endWeek?: Prisma.IntNullableWithAggregatesFilter<"Topic"> | number | null
 }
 
 export type TopicCreateInput = {
@@ -311,6 +359,9 @@ export type TopicCreateInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   roadmap: Prisma.RoadmapCreateNestedOneWithoutTopicsInput
   outgoing?: Prisma.TopicLinkCreateNestedManyWithoutFromTopicInput
   incoming?: Prisma.TopicLinkCreateNestedManyWithoutToTopicInput
@@ -326,6 +377,9 @@ export type TopicUncheckedCreateInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   outgoing?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutFromTopicInput
   incoming?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutToTopicInput
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTopicInput
@@ -339,6 +393,9 @@ export type TopicUpdateInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutTopicsNestedInput
   outgoing?: Prisma.TopicLinkUpdateManyWithoutFromTopicNestedInput
   incoming?: Prisma.TopicLinkUpdateManyWithoutToTopicNestedInput
@@ -354,6 +411,9 @@ export type TopicUncheckedUpdateInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   outgoing?: Prisma.TopicLinkUncheckedUpdateManyWithoutFromTopicNestedInput
   incoming?: Prisma.TopicLinkUncheckedUpdateManyWithoutToTopicNestedInput
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutTopicNestedInput
@@ -368,6 +428,9 @@ export type TopicCreateManyInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
 }
 
 export type TopicUpdateManyMutationInput = {
@@ -377,6 +440,9 @@ export type TopicUpdateManyMutationInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type TopicUncheckedUpdateManyInput = {
@@ -387,6 +453,9 @@ export type TopicUncheckedUpdateManyInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type TopicListRelationFilter = {
@@ -407,11 +476,17 @@ export type TopicCountOrderByAggregateInput = {
   content?: Prisma.SortOrder
   x?: Prisma.SortOrder
   y?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  startWeek?: Prisma.SortOrder
+  endWeek?: Prisma.SortOrder
 }
 
 export type TopicAvgOrderByAggregateInput = {
   x?: Prisma.SortOrder
   y?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  startWeek?: Prisma.SortOrder
+  endWeek?: Prisma.SortOrder
 }
 
 export type TopicMaxOrderByAggregateInput = {
@@ -422,6 +497,9 @@ export type TopicMaxOrderByAggregateInput = {
   content?: Prisma.SortOrder
   x?: Prisma.SortOrder
   y?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  startWeek?: Prisma.SortOrder
+  endWeek?: Prisma.SortOrder
 }
 
 export type TopicMinOrderByAggregateInput = {
@@ -432,11 +510,17 @@ export type TopicMinOrderByAggregateInput = {
   content?: Prisma.SortOrder
   x?: Prisma.SortOrder
   y?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  startWeek?: Prisma.SortOrder
+  endWeek?: Prisma.SortOrder
 }
 
 export type TopicSumOrderByAggregateInput = {
   x?: Prisma.SortOrder
   y?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  startWeek?: Prisma.SortOrder
+  endWeek?: Prisma.SortOrder
 }
 
 export type TopicScalarRelationFilter = {
@@ -561,6 +645,9 @@ export type TopicCreateWithoutRoadmapInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   outgoing?: Prisma.TopicLinkCreateNestedManyWithoutFromTopicInput
   incoming?: Prisma.TopicLinkCreateNestedManyWithoutToTopicInput
   resources?: Prisma.ResourceCreateNestedManyWithoutTopicInput
@@ -574,6 +661,9 @@ export type TopicUncheckedCreateWithoutRoadmapInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   outgoing?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutFromTopicInput
   incoming?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutToTopicInput
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTopicInput
@@ -617,6 +707,9 @@ export type TopicScalarWhereInput = {
   content?: Prisma.StringNullableFilter<"Topic"> | string | null
   x?: Prisma.FloatFilter<"Topic"> | number
   y?: Prisma.FloatFilter<"Topic"> | number
+  estimatedHours?: Prisma.IntNullableFilter<"Topic"> | number | null
+  startWeek?: Prisma.IntNullableFilter<"Topic"> | number | null
+  endWeek?: Prisma.IntNullableFilter<"Topic"> | number | null
 }
 
 export type TopicCreateWithoutOutgoingInput = {
@@ -626,6 +719,9 @@ export type TopicCreateWithoutOutgoingInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   roadmap: Prisma.RoadmapCreateNestedOneWithoutTopicsInput
   incoming?: Prisma.TopicLinkCreateNestedManyWithoutToTopicInput
   resources?: Prisma.ResourceCreateNestedManyWithoutTopicInput
@@ -640,6 +736,9 @@ export type TopicUncheckedCreateWithoutOutgoingInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   incoming?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutToTopicInput
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTopicInput
   progresses?: Prisma.TopicProgressUncheckedCreateNestedManyWithoutTopicInput
@@ -657,6 +756,9 @@ export type TopicCreateWithoutIncomingInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   roadmap: Prisma.RoadmapCreateNestedOneWithoutTopicsInput
   outgoing?: Prisma.TopicLinkCreateNestedManyWithoutFromTopicInput
   resources?: Prisma.ResourceCreateNestedManyWithoutTopicInput
@@ -671,6 +773,9 @@ export type TopicUncheckedCreateWithoutIncomingInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   outgoing?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutFromTopicInput
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTopicInput
   progresses?: Prisma.TopicProgressUncheckedCreateNestedManyWithoutTopicInput
@@ -699,6 +804,9 @@ export type TopicUpdateWithoutOutgoingInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutTopicsNestedInput
   incoming?: Prisma.TopicLinkUpdateManyWithoutToTopicNestedInput
   resources?: Prisma.ResourceUpdateManyWithoutTopicNestedInput
@@ -713,6 +821,9 @@ export type TopicUncheckedUpdateWithoutOutgoingInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   incoming?: Prisma.TopicLinkUncheckedUpdateManyWithoutToTopicNestedInput
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutTopicNestedInput
   progresses?: Prisma.TopicProgressUncheckedUpdateManyWithoutTopicNestedInput
@@ -736,6 +847,9 @@ export type TopicUpdateWithoutIncomingInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutTopicsNestedInput
   outgoing?: Prisma.TopicLinkUpdateManyWithoutFromTopicNestedInput
   resources?: Prisma.ResourceUpdateManyWithoutTopicNestedInput
@@ -750,6 +864,9 @@ export type TopicUncheckedUpdateWithoutIncomingInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   outgoing?: Prisma.TopicLinkUncheckedUpdateManyWithoutFromTopicNestedInput
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutTopicNestedInput
   progresses?: Prisma.TopicProgressUncheckedUpdateManyWithoutTopicNestedInput
@@ -762,6 +879,9 @@ export type TopicCreateWithoutResourcesInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   roadmap: Prisma.RoadmapCreateNestedOneWithoutTopicsInput
   outgoing?: Prisma.TopicLinkCreateNestedManyWithoutFromTopicInput
   incoming?: Prisma.TopicLinkCreateNestedManyWithoutToTopicInput
@@ -776,6 +896,9 @@ export type TopicUncheckedCreateWithoutResourcesInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   outgoing?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutFromTopicInput
   incoming?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutToTopicInput
   progresses?: Prisma.TopicProgressUncheckedCreateNestedManyWithoutTopicInput
@@ -804,6 +927,9 @@ export type TopicUpdateWithoutResourcesInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutTopicsNestedInput
   outgoing?: Prisma.TopicLinkUpdateManyWithoutFromTopicNestedInput
   incoming?: Prisma.TopicLinkUpdateManyWithoutToTopicNestedInput
@@ -818,6 +944,9 @@ export type TopicUncheckedUpdateWithoutResourcesInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   outgoing?: Prisma.TopicLinkUncheckedUpdateManyWithoutFromTopicNestedInput
   incoming?: Prisma.TopicLinkUncheckedUpdateManyWithoutToTopicNestedInput
   progresses?: Prisma.TopicProgressUncheckedUpdateManyWithoutTopicNestedInput
@@ -830,6 +959,9 @@ export type TopicCreateWithoutProgressesInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   roadmap: Prisma.RoadmapCreateNestedOneWithoutTopicsInput
   outgoing?: Prisma.TopicLinkCreateNestedManyWithoutFromTopicInput
   incoming?: Prisma.TopicLinkCreateNestedManyWithoutToTopicInput
@@ -844,6 +976,9 @@ export type TopicUncheckedCreateWithoutProgressesInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
   outgoing?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutFromTopicInput
   incoming?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutToTopicInput
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutTopicInput
@@ -872,6 +1007,9 @@ export type TopicUpdateWithoutProgressesInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutTopicsNestedInput
   outgoing?: Prisma.TopicLinkUpdateManyWithoutFromTopicNestedInput
   incoming?: Prisma.TopicLinkUpdateManyWithoutToTopicNestedInput
@@ -886,6 +1024,9 @@ export type TopicUncheckedUpdateWithoutProgressesInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   outgoing?: Prisma.TopicLinkUncheckedUpdateManyWithoutFromTopicNestedInput
   incoming?: Prisma.TopicLinkUncheckedUpdateManyWithoutToTopicNestedInput
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutTopicNestedInput
@@ -898,6 +1039,9 @@ export type TopicCreateManyRoadmapInput = {
   content?: string | null
   x?: number
   y?: number
+  estimatedHours?: number | null
+  startWeek?: number | null
+  endWeek?: number | null
 }
 
 export type TopicUpdateWithoutRoadmapInput = {
@@ -907,6 +1051,9 @@ export type TopicUpdateWithoutRoadmapInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   outgoing?: Prisma.TopicLinkUpdateManyWithoutFromTopicNestedInput
   incoming?: Prisma.TopicLinkUpdateManyWithoutToTopicNestedInput
   resources?: Prisma.ResourceUpdateManyWithoutTopicNestedInput
@@ -920,6 +1067,9 @@ export type TopicUncheckedUpdateWithoutRoadmapInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   outgoing?: Prisma.TopicLinkUncheckedUpdateManyWithoutFromTopicNestedInput
   incoming?: Prisma.TopicLinkUncheckedUpdateManyWithoutToTopicNestedInput
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutTopicNestedInput
@@ -933,6 +1083,9 @@ export type TopicUncheckedUpdateManyWithoutRoadmapInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   x?: Prisma.FloatFieldUpdateOperationsInput | number
   y?: Prisma.FloatFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 
@@ -1001,6 +1154,9 @@ export type TopicSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   content?: boolean
   x?: boolean
   y?: boolean
+  estimatedHours?: boolean
+  startWeek?: boolean
+  endWeek?: boolean
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
   outgoing?: boolean | Prisma.Topic$outgoingArgs<ExtArgs>
   incoming?: boolean | Prisma.Topic$incomingArgs<ExtArgs>
@@ -1017,6 +1173,9 @@ export type TopicSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   content?: boolean
   x?: boolean
   y?: boolean
+  estimatedHours?: boolean
+  startWeek?: boolean
+  endWeek?: boolean
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["topic"]>
 
@@ -1028,6 +1187,9 @@ export type TopicSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   content?: boolean
   x?: boolean
   y?: boolean
+  estimatedHours?: boolean
+  startWeek?: boolean
+  endWeek?: boolean
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["topic"]>
 
@@ -1039,9 +1201,12 @@ export type TopicSelectScalar = {
   content?: boolean
   x?: boolean
   y?: boolean
+  estimatedHours?: boolean
+  startWeek?: boolean
+  endWeek?: boolean
 }
 
-export type TopicOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roadmapId" | "title" | "kind" | "content" | "x" | "y", ExtArgs["result"]["topic"]>
+export type TopicOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roadmapId" | "title" | "kind" | "content" | "x" | "y" | "estimatedHours" | "startWeek" | "endWeek", ExtArgs["result"]["topic"]>
 export type TopicInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
   outgoing?: boolean | Prisma.Topic$outgoingArgs<ExtArgs>
@@ -1074,6 +1239,9 @@ export type $TopicPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     content: string | null
     x: number
     y: number
+    estimatedHours: number | null
+    startWeek: number | null
+    endWeek: number | null
   }, ExtArgs["result"]["topic"]>
   composites: {}
 }
@@ -1509,6 +1677,9 @@ export interface TopicFieldRefs {
   readonly content: Prisma.FieldRef<"Topic", 'String'>
   readonly x: Prisma.FieldRef<"Topic", 'Float'>
   readonly y: Prisma.FieldRef<"Topic", 'Float'>
+  readonly estimatedHours: Prisma.FieldRef<"Topic", 'Int'>
+  readonly startWeek: Prisma.FieldRef<"Topic", 'Int'>
+  readonly endWeek: Prisma.FieldRef<"Topic", 'Int'>
 }
     
 

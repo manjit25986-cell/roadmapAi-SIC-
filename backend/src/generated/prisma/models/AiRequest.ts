@@ -529,14 +529,6 @@ export type EnumRequestStatusFieldUpdateOperationsInput = {
   set?: $Enums.RequestStatus
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type AiRequestCreateNestedOneWithoutImagesInput = {
   create?: Prisma.XOR<Prisma.AiRequestCreateWithoutImagesInput, Prisma.AiRequestUncheckedCreateWithoutImagesInput>
   connectOrCreate?: Prisma.AiRequestCreateOrConnectWithoutImagesInput

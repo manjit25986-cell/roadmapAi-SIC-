@@ -106,7 +106,9 @@ export const RoadmapScalarFieldEnum = {
   isOfficial: 'isOfficial',
   publishedAt: 'publishedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  weeklyHours: 'weeklyHours',
+  durationWeeks: 'durationWeeks'
 } as const
 
 export type RoadmapScalarFieldEnum = (typeof RoadmapScalarFieldEnum)[keyof typeof RoadmapScalarFieldEnum]
@@ -119,7 +121,10 @@ export const TopicScalarFieldEnum = {
   kind: 'kind',
   content: 'content',
   x: 'x',
-  y: 'y'
+  y: 'y',
+  estimatedHours: 'estimatedHours',
+  startWeek: 'startWeek',
+  endWeek: 'endWeek'
 } as const
 
 export type TopicScalarFieldEnum = (typeof TopicScalarFieldEnum)[keyof typeof TopicScalarFieldEnum]

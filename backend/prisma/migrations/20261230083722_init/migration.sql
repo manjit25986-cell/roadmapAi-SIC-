@@ -1,3 +1,6 @@
+-- needed by the trigram index on roadmaps.title
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
 -- DropIndex
 DROP INDEX "images_uploaded_by_idx";
 

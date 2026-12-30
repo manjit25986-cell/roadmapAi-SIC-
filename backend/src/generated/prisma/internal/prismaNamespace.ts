@@ -1306,7 +1306,9 @@ export const RoadmapScalarFieldEnum = {
   isOfficial: 'isOfficial',
   publishedAt: 'publishedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  weeklyHours: 'weeklyHours',
+  durationWeeks: 'durationWeeks'
 } as const
 
 export type RoadmapScalarFieldEnum = (typeof RoadmapScalarFieldEnum)[keyof typeof RoadmapScalarFieldEnum]
@@ -1319,7 +1321,10 @@ export const TopicScalarFieldEnum = {
   kind: 'kind',
   content: 'content',
   x: 'x',
-  y: 'y'
+  y: 'y',
+  estimatedHours: 'estimatedHours',
+  startWeek: 'startWeek',
+  endWeek: 'endWeek'
 } as const
 
 export type TopicScalarFieldEnum = (typeof TopicScalarFieldEnum)[keyof typeof TopicScalarFieldEnum]
@@ -1504,6 +1509,20 @@ export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'TopicKind'
  */
 export type EnumTopicKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TopicKind'>
@@ -1542,20 +1561,6 @@ export type EnumResourceFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$P
  * Reference to a field of type 'ResourceFormat[]'
  */
 export type ListEnumResourceFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResourceFormat[]'>
-    
-
-
-/**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 

@@ -20,8 +20,20 @@ export type RoadmapModel = runtime.Types.Result.DefaultSelection<Prisma.$Roadmap
 
 export type AggregateRoadmap = {
   _count: RoadmapCountAggregateOutputType | null
+  _avg: RoadmapAvgAggregateOutputType | null
+  _sum: RoadmapSumAggregateOutputType | null
   _min: RoadmapMinAggregateOutputType | null
   _max: RoadmapMaxAggregateOutputType | null
+}
+
+export type RoadmapAvgAggregateOutputType = {
+  weeklyHours: number | null
+  durationWeeks: number | null
+}
+
+export type RoadmapSumAggregateOutputType = {
+  weeklyHours: number | null
+  durationWeeks: number | null
 }
 
 export type RoadmapMinAggregateOutputType = {
@@ -37,6 +49,8 @@ export type RoadmapMinAggregateOutputType = {
   publishedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  weeklyHours: number | null
+  durationWeeks: number | null
 }
 
 export type RoadmapMaxAggregateOutputType = {
@@ -52,6 +66,8 @@ export type RoadmapMaxAggregateOutputType = {
   publishedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  weeklyHours: number | null
+  durationWeeks: number | null
 }
 
 export type RoadmapCountAggregateOutputType = {
@@ -67,9 +83,21 @@ export type RoadmapCountAggregateOutputType = {
   publishedAt: number
   createdAt: number
   updatedAt: number
+  weeklyHours: number
+  durationWeeks: number
   _all: number
 }
 
+
+export type RoadmapAvgAggregateInputType = {
+  weeklyHours?: true
+  durationWeeks?: true
+}
+
+export type RoadmapSumAggregateInputType = {
+  weeklyHours?: true
+  durationWeeks?: true
+}
 
 export type RoadmapMinAggregateInputType = {
   id?: true
@@ -84,6 +112,8 @@ export type RoadmapMinAggregateInputType = {
   publishedAt?: true
   createdAt?: true
   updatedAt?: true
+  weeklyHours?: true
+  durationWeeks?: true
 }
 
 export type RoadmapMaxAggregateInputType = {
@@ -99,6 +129,8 @@ export type RoadmapMaxAggregateInputType = {
   publishedAt?: true
   createdAt?: true
   updatedAt?: true
+  weeklyHours?: true
+  durationWeeks?: true
 }
 
 export type RoadmapCountAggregateInputType = {
@@ -114,6 +146,8 @@ export type RoadmapCountAggregateInputType = {
   publishedAt?: true
   createdAt?: true
   updatedAt?: true
+  weeklyHours?: true
+  durationWeeks?: true
   _all?: true
 }
 
@@ -155,6 +189,18 @@ export type RoadmapAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: RoadmapAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: RoadmapSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: RoadmapMinAggregateInputType
@@ -185,6 +231,8 @@ export type RoadmapGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: RoadmapCountAggregateInputType | true
+  _avg?: RoadmapAvgAggregateInputType
+  _sum?: RoadmapSumAggregateInputType
   _min?: RoadmapMinAggregateInputType
   _max?: RoadmapMaxAggregateInputType
 }
@@ -202,7 +250,11 @@ export type RoadmapGroupByOutputType = {
   publishedAt: Date | null
   createdAt: Date
   updatedAt: Date
+  weeklyHours: number | null
+  durationWeeks: number | null
   _count: RoadmapCountAggregateOutputType | null
+  _avg: RoadmapAvgAggregateOutputType | null
+  _sum: RoadmapSumAggregateOutputType | null
   _min: RoadmapMinAggregateOutputType | null
   _max: RoadmapMaxAggregateOutputType | null
 }
@@ -238,6 +290,8 @@ export type RoadmapWhereInput = {
   publishedAt?: Prisma.DateTimeNullableFilter<"Roadmap"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
+  weeklyHours?: Prisma.IntNullableFilter<"Roadmap"> | number | null
+  durationWeeks?: Prisma.IntNullableFilter<"Roadmap"> | number | null
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   copiedFrom?: Prisma.XOR<Prisma.RoadmapNullableScalarRelationFilter, Prisma.RoadmapWhereInput> | null
   copies?: Prisma.RoadmapListRelationFilter
@@ -262,6 +316,8 @@ export type RoadmapOrderByWithRelationInput = {
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  weeklyHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationWeeks?: Prisma.SortOrderInput | Prisma.SortOrder
   creator?: Prisma.UserOrderByWithRelationInput
   copiedFrom?: Prisma.RoadmapOrderByWithRelationInput
   copies?: Prisma.RoadmapOrderByRelationAggregateInput
@@ -289,6 +345,8 @@ export type RoadmapWhereUniqueInput = Prisma.AtLeast<{
   publishedAt?: Prisma.DateTimeNullableFilter<"Roadmap"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
+  weeklyHours?: Prisma.IntNullableFilter<"Roadmap"> | number | null
+  durationWeeks?: Prisma.IntNullableFilter<"Roadmap"> | number | null
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   copiedFrom?: Prisma.XOR<Prisma.RoadmapNullableScalarRelationFilter, Prisma.RoadmapWhereInput> | null
   copies?: Prisma.RoadmapListRelationFilter
@@ -313,9 +371,13 @@ export type RoadmapOrderByWithAggregationInput = {
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  weeklyHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationWeeks?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.RoadmapCountOrderByAggregateInput
+  _avg?: Prisma.RoadmapAvgOrderByAggregateInput
   _max?: Prisma.RoadmapMaxOrderByAggregateInput
   _min?: Prisma.RoadmapMinOrderByAggregateInput
+  _sum?: Prisma.RoadmapSumOrderByAggregateInput
 }
 
 export type RoadmapScalarWhereWithAggregatesInput = {
@@ -334,6 +396,8 @@ export type RoadmapScalarWhereWithAggregatesInput = {
   publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Roadmap"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Roadmap"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Roadmap"> | Date | string
+  weeklyHours?: Prisma.IntNullableWithAggregatesFilter<"Roadmap"> | number | null
+  durationWeeks?: Prisma.IntNullableWithAggregatesFilter<"Roadmap"> | number | null
 }
 
 export type RoadmapCreateInput = {
@@ -346,6 +410,8 @@ export type RoadmapCreateInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   creator: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   copiedFrom?: Prisma.RoadmapCreateNestedOneWithoutCopiesInput
   copies?: Prisma.RoadmapCreateNestedManyWithoutCopiedFromInput
@@ -370,6 +436,8 @@ export type RoadmapUncheckedCreateInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   copies?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCopiedFromInput
   topics?: Prisma.TopicUncheckedCreateNestedManyWithoutRoadmapInput
   topicLinks?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutRoadmapInput
@@ -388,6 +456,8 @@ export type RoadmapUpdateInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   creator?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   copiedFrom?: Prisma.RoadmapUpdateOneWithoutCopiesNestedInput
   copies?: Prisma.RoadmapUpdateManyWithoutCopiedFromNestedInput
@@ -412,6 +482,8 @@ export type RoadmapUncheckedUpdateInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   copies?: Prisma.RoadmapUncheckedUpdateManyWithoutCopiedFromNestedInput
   topics?: Prisma.TopicUncheckedUpdateManyWithoutRoadmapNestedInput
   topicLinks?: Prisma.TopicLinkUncheckedUpdateManyWithoutRoadmapNestedInput
@@ -433,6 +505,8 @@ export type RoadmapCreateManyInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
 }
 
 export type RoadmapUpdateManyMutationInput = {
@@ -445,6 +519,8 @@ export type RoadmapUpdateManyMutationInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type RoadmapUncheckedUpdateManyInput = {
@@ -460,6 +536,8 @@ export type RoadmapUncheckedUpdateManyInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type RoadmapListRelationFilter = {
@@ -490,6 +568,13 @@ export type RoadmapCountOrderByAggregateInput = {
   publishedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  weeklyHours?: Prisma.SortOrder
+  durationWeeks?: Prisma.SortOrder
+}
+
+export type RoadmapAvgOrderByAggregateInput = {
+  weeklyHours?: Prisma.SortOrder
+  durationWeeks?: Prisma.SortOrder
 }
 
 export type RoadmapMaxOrderByAggregateInput = {
@@ -505,6 +590,8 @@ export type RoadmapMaxOrderByAggregateInput = {
   publishedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  weeklyHours?: Prisma.SortOrder
+  durationWeeks?: Prisma.SortOrder
 }
 
 export type RoadmapMinOrderByAggregateInput = {
@@ -520,6 +607,13 @@ export type RoadmapMinOrderByAggregateInput = {
   publishedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  weeklyHours?: Prisma.SortOrder
+  durationWeeks?: Prisma.SortOrder
+}
+
+export type RoadmapSumOrderByAggregateInput = {
+  weeklyHours?: Prisma.SortOrder
+  durationWeeks?: Prisma.SortOrder
 }
 
 export type RoadmapScalarRelationFilter = {
@@ -599,6 +693,14 @@ export type BoolFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type RoadmapUpdateOneWithoutCopiesNestedInput = {
@@ -763,6 +865,8 @@ export type RoadmapCreateWithoutCreatorInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   copiedFrom?: Prisma.RoadmapCreateNestedOneWithoutCopiesInput
   copies?: Prisma.RoadmapCreateNestedManyWithoutCopiedFromInput
   coverImage?: Prisma.ImageCreateNestedOneWithoutCoverForInput
@@ -785,6 +889,8 @@ export type RoadmapUncheckedCreateWithoutCreatorInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   copies?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCopiedFromInput
   topics?: Prisma.TopicUncheckedCreateNestedManyWithoutRoadmapInput
   topicLinks?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutRoadmapInput
@@ -835,6 +941,8 @@ export type RoadmapScalarWhereInput = {
   publishedAt?: Prisma.DateTimeNullableFilter<"Roadmap"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
+  weeklyHours?: Prisma.IntNullableFilter<"Roadmap"> | number | null
+  durationWeeks?: Prisma.IntNullableFilter<"Roadmap"> | number | null
 }
 
 export type RoadmapCreateWithoutCopiesInput = {
@@ -847,6 +955,8 @@ export type RoadmapCreateWithoutCopiesInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   creator: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   copiedFrom?: Prisma.RoadmapCreateNestedOneWithoutCopiesInput
   coverImage?: Prisma.ImageCreateNestedOneWithoutCoverForInput
@@ -870,6 +980,8 @@ export type RoadmapUncheckedCreateWithoutCopiesInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   topics?: Prisma.TopicUncheckedCreateNestedManyWithoutRoadmapInput
   topicLinks?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutRoadmapInput
   tags?: Prisma.RoadmapTagUncheckedCreateNestedManyWithoutRoadmapInput
@@ -892,6 +1004,8 @@ export type RoadmapCreateWithoutCopiedFromInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   creator: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   copies?: Prisma.RoadmapCreateNestedManyWithoutCopiedFromInput
   coverImage?: Prisma.ImageCreateNestedOneWithoutCoverForInput
@@ -914,6 +1028,8 @@ export type RoadmapUncheckedCreateWithoutCopiedFromInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   copies?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCopiedFromInput
   topics?: Prisma.TopicUncheckedCreateNestedManyWithoutRoadmapInput
   topicLinks?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutRoadmapInput
@@ -953,6 +1069,8 @@ export type RoadmapUpdateWithoutCopiesInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   creator?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   copiedFrom?: Prisma.RoadmapUpdateOneWithoutCopiesNestedInput
   coverImage?: Prisma.ImageUpdateOneWithoutCoverForNestedInput
@@ -976,6 +1094,8 @@ export type RoadmapUncheckedUpdateWithoutCopiesInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   topics?: Prisma.TopicUncheckedUpdateManyWithoutRoadmapNestedInput
   topicLinks?: Prisma.TopicLinkUncheckedUpdateManyWithoutRoadmapNestedInput
   tags?: Prisma.RoadmapTagUncheckedUpdateManyWithoutRoadmapNestedInput
@@ -1009,6 +1129,8 @@ export type RoadmapCreateWithoutTopicsInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   creator: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   copiedFrom?: Prisma.RoadmapCreateNestedOneWithoutCopiesInput
   copies?: Prisma.RoadmapCreateNestedManyWithoutCopiedFromInput
@@ -1032,6 +1154,8 @@ export type RoadmapUncheckedCreateWithoutTopicsInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   copies?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCopiedFromInput
   topicLinks?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutRoadmapInput
   tags?: Prisma.RoadmapTagUncheckedCreateNestedManyWithoutRoadmapInput
@@ -1065,6 +1189,8 @@ export type RoadmapUpdateWithoutTopicsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   creator?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   copiedFrom?: Prisma.RoadmapUpdateOneWithoutCopiesNestedInput
   copies?: Prisma.RoadmapUpdateManyWithoutCopiedFromNestedInput
@@ -1088,6 +1214,8 @@ export type RoadmapUncheckedUpdateWithoutTopicsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   copies?: Prisma.RoadmapUncheckedUpdateManyWithoutCopiedFromNestedInput
   topicLinks?: Prisma.TopicLinkUncheckedUpdateManyWithoutRoadmapNestedInput
   tags?: Prisma.RoadmapTagUncheckedUpdateManyWithoutRoadmapNestedInput
@@ -1105,6 +1233,8 @@ export type RoadmapCreateWithoutTopicLinksInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   creator: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   copiedFrom?: Prisma.RoadmapCreateNestedOneWithoutCopiesInput
   copies?: Prisma.RoadmapCreateNestedManyWithoutCopiedFromInput
@@ -1128,6 +1258,8 @@ export type RoadmapUncheckedCreateWithoutTopicLinksInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   copies?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCopiedFromInput
   topics?: Prisma.TopicUncheckedCreateNestedManyWithoutRoadmapInput
   tags?: Prisma.RoadmapTagUncheckedCreateNestedManyWithoutRoadmapInput
@@ -1161,6 +1293,8 @@ export type RoadmapUpdateWithoutTopicLinksInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   creator?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   copiedFrom?: Prisma.RoadmapUpdateOneWithoutCopiesNestedInput
   copies?: Prisma.RoadmapUpdateManyWithoutCopiedFromNestedInput
@@ -1184,6 +1318,8 @@ export type RoadmapUncheckedUpdateWithoutTopicLinksInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   copies?: Prisma.RoadmapUncheckedUpdateManyWithoutCopiedFromNestedInput
   topics?: Prisma.TopicUncheckedUpdateManyWithoutRoadmapNestedInput
   tags?: Prisma.RoadmapTagUncheckedUpdateManyWithoutRoadmapNestedInput
@@ -1201,6 +1337,8 @@ export type RoadmapCreateWithoutTagsInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   creator: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   copiedFrom?: Prisma.RoadmapCreateNestedOneWithoutCopiesInput
   copies?: Prisma.RoadmapCreateNestedManyWithoutCopiedFromInput
@@ -1224,6 +1362,8 @@ export type RoadmapUncheckedCreateWithoutTagsInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   copies?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCopiedFromInput
   topics?: Prisma.TopicUncheckedCreateNestedManyWithoutRoadmapInput
   topicLinks?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutRoadmapInput
@@ -1257,6 +1397,8 @@ export type RoadmapUpdateWithoutTagsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   creator?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   copiedFrom?: Prisma.RoadmapUpdateOneWithoutCopiesNestedInput
   copies?: Prisma.RoadmapUpdateManyWithoutCopiedFromNestedInput
@@ -1280,6 +1422,8 @@ export type RoadmapUncheckedUpdateWithoutTagsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   copies?: Prisma.RoadmapUncheckedUpdateManyWithoutCopiedFromNestedInput
   topics?: Prisma.TopicUncheckedUpdateManyWithoutRoadmapNestedInput
   topicLinks?: Prisma.TopicLinkUncheckedUpdateManyWithoutRoadmapNestedInput
@@ -1297,6 +1441,8 @@ export type RoadmapCreateWithoutSavedByInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   creator: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   copiedFrom?: Prisma.RoadmapCreateNestedOneWithoutCopiesInput
   copies?: Prisma.RoadmapCreateNestedManyWithoutCopiedFromInput
@@ -1320,6 +1466,8 @@ export type RoadmapUncheckedCreateWithoutSavedByInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   copies?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCopiedFromInput
   topics?: Prisma.TopicUncheckedCreateNestedManyWithoutRoadmapInput
   topicLinks?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutRoadmapInput
@@ -1353,6 +1501,8 @@ export type RoadmapUpdateWithoutSavedByInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   creator?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   copiedFrom?: Prisma.RoadmapUpdateOneWithoutCopiesNestedInput
   copies?: Prisma.RoadmapUpdateManyWithoutCopiedFromNestedInput
@@ -1376,6 +1526,8 @@ export type RoadmapUncheckedUpdateWithoutSavedByInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   copies?: Prisma.RoadmapUncheckedUpdateManyWithoutCopiedFromNestedInput
   topics?: Prisma.TopicUncheckedUpdateManyWithoutRoadmapNestedInput
   topicLinks?: Prisma.TopicLinkUncheckedUpdateManyWithoutRoadmapNestedInput
@@ -1393,6 +1545,8 @@ export type RoadmapCreateWithoutAiRequestsInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   creator: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   copiedFrom?: Prisma.RoadmapCreateNestedOneWithoutCopiesInput
   copies?: Prisma.RoadmapCreateNestedManyWithoutCopiedFromInput
@@ -1416,6 +1570,8 @@ export type RoadmapUncheckedCreateWithoutAiRequestsInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   copies?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCopiedFromInput
   topics?: Prisma.TopicUncheckedCreateNestedManyWithoutRoadmapInput
   topicLinks?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutRoadmapInput
@@ -1449,6 +1605,8 @@ export type RoadmapUpdateWithoutAiRequestsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   creator?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   copiedFrom?: Prisma.RoadmapUpdateOneWithoutCopiesNestedInput
   copies?: Prisma.RoadmapUpdateManyWithoutCopiedFromNestedInput
@@ -1472,6 +1630,8 @@ export type RoadmapUncheckedUpdateWithoutAiRequestsInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   copies?: Prisma.RoadmapUncheckedUpdateManyWithoutCopiedFromNestedInput
   topics?: Prisma.TopicUncheckedUpdateManyWithoutRoadmapNestedInput
   topicLinks?: Prisma.TopicLinkUncheckedUpdateManyWithoutRoadmapNestedInput
@@ -1489,6 +1649,8 @@ export type RoadmapCreateWithoutCoverImageInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   creator: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   copiedFrom?: Prisma.RoadmapCreateNestedOneWithoutCopiesInput
   copies?: Prisma.RoadmapCreateNestedManyWithoutCopiedFromInput
@@ -1511,6 +1673,8 @@ export type RoadmapUncheckedCreateWithoutCoverImageInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
   copies?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCopiedFromInput
   topics?: Prisma.TopicUncheckedCreateNestedManyWithoutRoadmapInput
   topicLinks?: Prisma.TopicLinkUncheckedCreateNestedManyWithoutRoadmapInput
@@ -1557,6 +1721,8 @@ export type RoadmapCreateManyCreatorInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
 }
 
 export type RoadmapUpdateWithoutCreatorInput = {
@@ -1569,6 +1735,8 @@ export type RoadmapUpdateWithoutCreatorInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   copiedFrom?: Prisma.RoadmapUpdateOneWithoutCopiesNestedInput
   copies?: Prisma.RoadmapUpdateManyWithoutCopiedFromNestedInput
   coverImage?: Prisma.ImageUpdateOneWithoutCoverForNestedInput
@@ -1591,6 +1759,8 @@ export type RoadmapUncheckedUpdateWithoutCreatorInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   copies?: Prisma.RoadmapUncheckedUpdateManyWithoutCopiedFromNestedInput
   topics?: Prisma.TopicUncheckedUpdateManyWithoutRoadmapNestedInput
   topicLinks?: Prisma.TopicLinkUncheckedUpdateManyWithoutRoadmapNestedInput
@@ -1611,6 +1781,8 @@ export type RoadmapUncheckedUpdateManyWithoutCreatorInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type RoadmapCreateManyCopiedFromInput = {
@@ -1625,6 +1797,8 @@ export type RoadmapCreateManyCopiedFromInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
 }
 
 export type RoadmapUpdateWithoutCopiedFromInput = {
@@ -1637,6 +1811,8 @@ export type RoadmapUpdateWithoutCopiedFromInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   creator?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   copies?: Prisma.RoadmapUpdateManyWithoutCopiedFromNestedInput
   coverImage?: Prisma.ImageUpdateOneWithoutCoverForNestedInput
@@ -1659,6 +1835,8 @@ export type RoadmapUncheckedUpdateWithoutCopiedFromInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   copies?: Prisma.RoadmapUncheckedUpdateManyWithoutCopiedFromNestedInput
   topics?: Prisma.TopicUncheckedUpdateManyWithoutRoadmapNestedInput
   topicLinks?: Prisma.TopicLinkUncheckedUpdateManyWithoutRoadmapNestedInput
@@ -1679,6 +1857,8 @@ export type RoadmapUncheckedUpdateManyWithoutCopiedFromInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type RoadmapCreateManyCoverImageInput = {
@@ -1693,6 +1873,8 @@ export type RoadmapCreateManyCoverImageInput = {
   publishedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  weeklyHours?: number | null
+  durationWeeks?: number | null
 }
 
 export type RoadmapUpdateWithoutCoverImageInput = {
@@ -1705,6 +1887,8 @@ export type RoadmapUpdateWithoutCoverImageInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   creator?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   copiedFrom?: Prisma.RoadmapUpdateOneWithoutCopiesNestedInput
   copies?: Prisma.RoadmapUpdateManyWithoutCopiedFromNestedInput
@@ -1727,6 +1911,8 @@ export type RoadmapUncheckedUpdateWithoutCoverImageInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   copies?: Prisma.RoadmapUncheckedUpdateManyWithoutCopiedFromNestedInput
   topics?: Prisma.TopicUncheckedUpdateManyWithoutRoadmapNestedInput
   topicLinks?: Prisma.TopicLinkUncheckedUpdateManyWithoutRoadmapNestedInput
@@ -1747,6 +1933,8 @@ export type RoadmapUncheckedUpdateManyWithoutCoverImageInput = {
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weeklyHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationWeeks?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 
@@ -1838,6 +2026,8 @@ export type RoadmapSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   publishedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  weeklyHours?: boolean
+  durationWeeks?: boolean
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   copiedFrom?: boolean | Prisma.Roadmap$copiedFromArgs<ExtArgs>
   copies?: boolean | Prisma.Roadmap$copiesArgs<ExtArgs>
@@ -1863,6 +2053,8 @@ export type RoadmapSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   publishedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  weeklyHours?: boolean
+  durationWeeks?: boolean
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   copiedFrom?: boolean | Prisma.Roadmap$copiedFromArgs<ExtArgs>
   coverImage?: boolean | Prisma.Roadmap$coverImageArgs<ExtArgs>
@@ -1881,6 +2073,8 @@ export type RoadmapSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   publishedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  weeklyHours?: boolean
+  durationWeeks?: boolean
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   copiedFrom?: boolean | Prisma.Roadmap$copiedFromArgs<ExtArgs>
   coverImage?: boolean | Prisma.Roadmap$coverImageArgs<ExtArgs>
@@ -1899,9 +2093,11 @@ export type RoadmapSelectScalar = {
   publishedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  weeklyHours?: boolean
+  durationWeeks?: boolean
 }
 
-export type RoadmapOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "creatorId" | "copiedFromId" | "title" | "slug" | "description" | "coverImageId" | "visibility" | "isOfficial" | "publishedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["roadmap"]>
+export type RoadmapOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "creatorId" | "copiedFromId" | "title" | "slug" | "description" | "coverImageId" | "visibility" | "isOfficial" | "publishedAt" | "createdAt" | "updatedAt" | "weeklyHours" | "durationWeeks", ExtArgs["result"]["roadmap"]>
 export type RoadmapInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   copiedFrom?: boolean | Prisma.Roadmap$copiedFromArgs<ExtArgs>
@@ -1951,6 +2147,8 @@ export type $RoadmapPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     publishedAt: Date | null
     createdAt: Date
     updatedAt: Date
+    weeklyHours: number | null
+    durationWeeks: number | null
   }, ExtArgs["result"]["roadmap"]>
   composites: {}
 }
@@ -2395,6 +2593,8 @@ export interface RoadmapFieldRefs {
   readonly publishedAt: Prisma.FieldRef<"Roadmap", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Roadmap", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Roadmap", 'DateTime'>
+  readonly weeklyHours: Prisma.FieldRef<"Roadmap", 'Int'>
+  readonly durationWeeks: Prisma.FieldRef<"Roadmap", 'Int'>
 }
     
 
