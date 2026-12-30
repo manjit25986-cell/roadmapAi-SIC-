@@ -1,0 +1,267 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums ----------
+
+enum UserRole {
+  MEMBER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum Visibility {
+  PRIVATE
+  UNLISTED
+  PUBLIC
+
+  @@map("visibility")
+}
+
+enum TopicKind {
+  MAIN
+  SUBTOPIC
+  CHECKPOINT
+
+  @@map("topic_kind")
+}
+
+enum ResourceFormat {
+  ARTICLE
+  VIDEO
+  COURSE
+  DOCS
+  BOOK
+
+  @@map("resource_format")
+}
+
+enum ProgressStatus {
+  LEARNING
+  DONE
+  SKIPPED
+
+  @@map("progress_status")
+}
+
+enum RequestStatus {
+  PENDING
+  COMPLETED
+  FAILED
+
+  @@map("request_status")
+}
+
+// ---------- Users ----------
+
+model User {
+  id          String   @id @default(uuid()) @db.Uuid
+  firebaseUid String   @unique @map("firebase_uid")
+  email       String   @unique
+  username    String?  @unique
+  fullName    String?  @map("full_name")
+  photoUrl    String?  @map("photo_url")
+  role        UserRole @default(MEMBER)
+  joinedAt    DateTime @default(now()) @map("joined_at")
+
+  roadmaps       Roadmap[]
+  savedRoadmaps  SavedRoadmap[]
+  topicProgress  TopicProgress[]
+  aiRequests     AiRequest[]
+  uploadedImages Image[]
+
+  @@map("users")
+}
+
+// ---------- Roadmaps ----------
+
+model Roadmap {
+  id           String     @id @default(uuid()) @db.Uuid
+  creatorId    String     @map("creator_id") @db.Uuid
+  copiedFromId String?    @map("copied_from_id") @db.Uuid
+  title        String
+  slug         String     @unique
+  description  String?    @db.Text
+  coverImageId String?    @map("cover_image_id") @db.Uuid
+  visibility   Visibility @default(PRIVATE)
+  isOfficial   Boolean    @default(false) @map("is_official")
+  publishedAt  DateTime?  @map("published_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  creator    User      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  copiedFrom Roadmap?  @relation("RoadmapCopies", fields: [copiedFromId], references: [id], onDelete: SetNull)
+  copies     Roadmap[] @relation("RoadmapCopies")
+  coverImage Image?    @relation("RoadmapCover", fields: [coverImageId], references: [id], onDelete: SetNull)
+
+  topics     Topic[]
+  topicLinks TopicLink[]
+  tags       RoadmapTag[]
+  savedBy    SavedRoadmap[]
+  aiRequests AiRequest[]
+
+  // public listing, newest first
+  @@index([visibility, publishedAt(sort: Desc), id(sort: Desc)])
+  // "my roadmaps", recently edited first
+  @@index([creatorId, updatedAt(sort: Desc)])
+  // partial-word title search (needs pg_trgm)
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([copiedFromId])
+  @@index([coverImageId])
+  @@map("roadmaps")
+}
+
+// ---------- Topics ----------
+
+model Topic {
+  id        String    @id @default(uuid()) @db.Uuid
+  roadmapId String    @map("roadmap_id") @db.Uuid
+  title     String
+  kind      TopicKind @default(MAIN)
+  content   String?   @db.Text
+  x         Float     @default(0) @db.Real
+  y         Float     @default(0) @db.Real
+
+  roadmap    Roadmap         @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  outgoing   TopicLink[]     @relation("TopicLinkFrom")
+  incoming   TopicLink[]     @relation("TopicLinkTo")
+  resources  Resource[]
+  progresses TopicProgress[]
+
+  @@index([roadmapId])
+  @@map("topics")
+}
+
+// ---------- Topic Links ----------
+
+model TopicLink {
+  id          String  @id @default(uuid()) @db.Uuid
+  roadmapId   String  @map("roadmap_id") @db.Uuid
+  fromTopicId String  @map("from_topic_id") @db.Uuid
+  toTopicId   String  @map("to_topic_id") @db.Uuid
+  isOptional  Boolean @default(false) @map("is_optional")
+
+  roadmap   Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  fromTopic Topic   @relation("TopicLinkFrom", fields: [fromTopicId], references: [id], onDelete: Cascade)
+  toTopic   Topic   @relation("TopicLinkTo", fields: [toTopicId], references: [id], onDelete: Cascade)
+
+  @@unique([fromTopicId, toTopicId])
+  @@index([roadmapId])
+  @@index([toTopicId])
+  @@map("topic_links")
+}
+
+// ---------- Resources ----------
+
+model Resource {
+  id       String         @id @default(uuid()) @db.Uuid
+  topicId  String         @map("topic_id") @db.Uuid
+  title    String
+  url      String         @db.Text
+  format   ResourceFormat
+  isFree   Boolean        @default(true) @map("is_free")
+  position Int            @default(0)
+
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([topicId, position])
+  @@map("resources")
+}
+
+// ---------- Tags ----------
+
+model Tag {
+  id       String       @id @default(uuid()) @db.Uuid
+  name     String       @unique
+  roadmaps RoadmapTag[]
+
+  @@map("tags")
+}
+
+model RoadmapTag {
+  roadmapId String @map("roadmap_id") @db.Uuid
+  tagId     String @map("tag_id") @db.Uuid
+
+  roadmap Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([roadmapId, tagId])
+  @@index([tagId])
+  @@map("roadmap_tags")
+}
+
+// ---------- Learning Progress ----------
+
+model SavedRoadmap {
+  userId    String   @map("user_id") @db.Uuid
+  roadmapId String   @map("roadmap_id") @db.Uuid
+  savedAt   DateTime @default(now()) @map("saved_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roadmap Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roadmapId])
+  @@index([userId, savedAt(sort: Desc)])
+  @@index([roadmapId])
+  @@map("saved_roadmaps")
+}
+
+model TopicProgress {
+  userId    String         @map("user_id") @db.Uuid
+  topicId   String         @map("topic_id") @db.Uuid
+  status    ProgressStatus @default(LEARNING)
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([userId, topicId])
+  @@index([topicId])
+  @@map("topic_progress")
+}
+
+// ---------- AI Requests ----------
+
+model AiRequest {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  roadmapId    String?       @map("roadmap_id") @db.Uuid
+  prompt       String        @db.Text
+  status       RequestStatus @default(PENDING)
+  tokensUsed   Int?          @map("tokens_used")
+  errorMessage String?       @map("error_message") @db.Text
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roadmap Roadmap? @relation(fields: [roadmapId], references: [id], onDelete: SetNull)
+  images  Image[]
+
+  @@index([userId, createdAt])
+  @@index([roadmapId])
+  @@map("ai_requests")
+}
+
+// ---------- Images ----------
+
+model Image {
+  id          String   @id @default(uuid()) @db.Uuid
+  uploadedBy  String   @map("uploaded_by") @db.Uuid
+  aiRequestId String?  @map("ai_request_id") @db.Uuid
+  url         String   @db.Text
+  storageKey  String   @unique @map("storage_key")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  uploader  User       @relation(fields: [uploadedBy], references: [id], onDelete: Cascade)
+  aiRequest AiRequest? @relation(fields: [aiRequestId], references: [id], onDelete: SetNull)
+  coverFor  Roadmap[]  @relation("RoadmapCover")
+
+  @@index([uploadedBy, createdAt(sort: Desc)])
+  @@index([aiRequestId])
+  @@map("images")
+}
