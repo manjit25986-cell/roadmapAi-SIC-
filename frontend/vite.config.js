@@ -1,3 +1,19 @@
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-export default defineConfig({ plugins: [react()] });
+import { VitePWA } from 'vite-plugin-pwa'
+
+// inside plugins: [ ... ]
+VitePWA({
+  registerType: 'autoUpdate',
+  manifest: {
+    name: 'PrepAI',
+    short_name: 'PrepAI',
+    start_url: '/',
+    display: 'standalone',
+    background_color: '#4f46e5',
+    theme_color: '#4f46e5',
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+    ]
+  }
+})
