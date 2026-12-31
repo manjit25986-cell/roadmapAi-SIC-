@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import RoadmapList from "../components/RoadmapList.jsx";
+import { TextField } from "../components/ui.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { api } from "../lib/api.js";
 
@@ -35,8 +36,8 @@ export default function Explore() {
           ))}
         </svg>
       </section>
-      <input type="search" placeholder="Search public roadmaps" value={q} onChange={(e) => setQ(e.target.value)} />
-      <input className="tag" placeholder="Filter by tag" value={tag} onChange={(e) => setTag(e.target.value)} />
+      <TextField type="search" placeholder="Search public roadmaps" value={q} onChange={(e) => setQ(e.target.value)} />
+      <TextField className="tag" placeholder="Filter by tag" value={tag} onChange={(e) => setTag(e.target.value)} />
       {error && <p className="error">{error}</p>}
       <RoadmapList items={page.items} empty="No public roadmaps match yet." />
       {page.nextCursor && (

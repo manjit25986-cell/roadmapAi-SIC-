@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import FlowLoader from "../components/FlowLoader.jsx";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../lib/api.js";
@@ -28,7 +28,7 @@ export default function Generate() {
       <label>Number of weeks<input type="number" min="1" max="104" {...field("durationWeeks")} /></label>
       <label>Anything else? (optional)<textarea rows="3" maxLength={1000} {...field("preferences")} /></label>
       <button disabled={busy}>{busy ? "Creating your roadmap…" : "Create roadmap"}</button>
-      {busy && <motion.div className="loader" animate={{ x: ["-100%", "300%"] }} transition={{ repeat: Infinity, duration: 1.4 }} />}
+      {busy && <FlowLoader label="Building your roadmap. This can take a minute." />}
       {error && <p className="error">{error}</p>}
     </form>
   );

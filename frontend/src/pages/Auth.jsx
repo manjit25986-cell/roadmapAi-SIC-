@@ -30,8 +30,9 @@ export default function Auth() {
 
   return (
     <motion.div className="auth" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+      <img className="logo" src="/logo.svg" alt="Pathly" width="56" height="56" />
       <h1>{signup ? "Create your account" : "Welcome back"}</h1>
-      <button className="ghost" disabled={busy} onClick={() => run(() => signInWithPopup(auth, new GoogleAuthProvider()))}>Continue with Google</button>
+      <button className="ghost google" disabled={busy} onClick={() => run(() => signInWithPopup(auth, new GoogleAuthProvider()))}><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" />Continue with Google</button>
       <p className="or">or use your email</p>
       <form onSubmit={(e) => { e.preventDefault(); run(() => (signup ? createUserWithEmailAndPassword : signInWithEmailAndPassword)(auth, email, password)); }}>
         <label>Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>

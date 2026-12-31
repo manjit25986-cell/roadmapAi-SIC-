@@ -1,5 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
 
+export function Button({ variant = "primary", className = "", type = "button", ...props }) {
+  const cls = ["btn", variant === "ghost" ? "ghost" : "", variant === "danger" ? "danger" : "", className].filter(Boolean).join(" ");
+  return <button type={type} className={cls} {...props} />;
+}
+
+export function TextField({ label, className = "", ...props }) {
+  return (
+    <label className="field">
+      {label ? <span>{label}</span> : null}
+      <input className={className} {...props} />
+    </label>
+  );
+}
+
+export function Card({ className = "", children, ...props }) {
+  return <article className={`card ${className}`.trim()} {...props}>{children}</article>;
+}
+
 export function useLoad(fn, deps) {
   const [state, set] = useState({});
   const reload = useCallback(() => fn().then((data) => set({ data }), (e) => set({ error: e.message })), deps);

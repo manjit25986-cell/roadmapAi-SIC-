@@ -1,3 +1,5 @@
+import ManageRoadmap from "../components/ManageRoadmap.jsx";
+import FlowLoader from "../components/FlowLoader.jsx";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -30,13 +32,12 @@ export default function Roadmap({ theme }) {
   const [view, show] = useState("map");
 
   if (error) return <p className="error">{error}</p>;
-  if (!map) return <p>Loading…</p>;
+  if (!map) return <FlowLoader />;
 
   const owner = user?.id === map.creatorId;
   const { progress = {}, saved } = extra.data ?? {};
   const topic = map.topics.find((t) => t.id === picked);
   const name = (id) => map.topics.find((t) => t.id === id)?.title;
-  const options = map.topics.map((t) => ({ value: t.id, label: t.title }));
   const send = async (path, method, body) => { await api(path, method, body); await reload(); };
   const remove = (what, path, after) => confirm(`Delete this ${what}?`) && action.run(async () => { await api(path, "DELETE"); after ? after() : await reload(); });
   const steps = map.topics.filter((t) => t.kind !== "MAIN");
@@ -47,14 +48,16 @@ export default function Roadmap({ theme }) {
       <h1>{map.title}</h1>
       <p>{map.description}</p>
       {map.tags?.length > 0 && <p><small>Tags: {map.tags.join(", ")}</small></p>}
-      <p className="muted">By {map.creator.fullName || map.creator.username || "a member"}, {map.visibility.toLowerCase()}</p>
+      <p className="muted">By {map.creator.fullName || map.creator.username || "a member"}, {({ PRIVATE: "private", UNLISTED: "restricted", PUBLIC: "public" })[map.visibility]}</p>
       {user && <div className="row"><div className="bar"><motion.span animate={{ width: `${percent}%` }} /></div><strong>{percent}% done</strong></div>}
       {map.durationWeeks && <p><strong>{map.durationWeeks} weeks at {map.weeklyHours} hours a week</strong> (estimate)</p>}
-      {user && <button onClick={() => action.run(async () => { await api(`/roadmaps/${map.id}/save`, saved ? "DELETE" : "PUT"); await extra.reload(); })}>{saved ? "Unsave" : "Save"}</button>}
-      {user && <button disabled={action.busy} onClick={() => action.run(async () => { const c = await api(`/roadmaps/${map.id}/copy`, "POST"); navigate(`/roadmap/${c.slug}`); })}>Make my own copy</button>}
+      {user && <div className="actions">
+        {<button onClick={() => action.run(async () => { await api(`/roadmaps/${map.id}/save`, saved ? "DELETE" : "PUT"); await extra.reload(); })}>{saved ? "Unsave" : "Save"}</button>}
+        {<button disabled={action.busy} onClick={() => action.run(async () => { const c = await api(`/roadmaps/${map.id}/copy`, "POST"); navigate(`/roadmap/${c.slug}`); })}>Make my own copy</button>}
+      </div>}
       {(action.error || extra.error) && <p className="error">{action.error || extra.error}</p>}
 
-      <div className="row">{[["map", "Flowchart"], ["plan", "Weekly plan"]].map(([id, label]) => (
+      <div className="row tabs">{[["map", "Flowchart"], ["plan", "Weekly plan"]].map(([id, label]) => (
         <button key={id} className={view === id ? "" : "ghost"} aria-pressed={view === id} onClick={() => show(id)}>{label}</button>
       ))}</div>
 
@@ -87,22 +90,8 @@ export default function Roadmap({ theme }) {
         </motion.aside>
       )}</AnimatePresence>
 
-      {owner && <section>
-        <h2>Manage roadmap</h2>
-        <details><summary>Details and visibility</summary>
-          <Form fields={[["title", "Title"], ["description", "Description", "textarea"], ["visibility", "Visibility", ["PRIVATE", "UNLISTED", "PUBLIC"]]]}
-            initial={{ ...map, description: map.description ?? "" }} submit="Save changes" onSubmit={(v) => send(`/roadmaps/${map.id}`, "PATCH", v)} /></details>
-        <details><summary>Change study time</summary>
-          <Form fields={[["weeklyHours", "Hours per week", "number"], ["durationWeeks", "Duration in weeks", "number"]]}
-            initial={{ weeklyHours: map.weeklyHours ?? 10, durationWeeks: map.durationWeeks ?? 24 }} submit="Update schedule"
-            onSubmit={(v) => send(`/roadmaps/${map.id}/schedule`, "PATCH", { weeklyHours: Number(v.weeklyHours), durationWeeks: Number(v.durationWeeks) })} /></details>
-        <details><summary>Add topic</summary><Form fields={topicFields} submit="Add topic" onSubmit={(v) => send(`/roadmaps/${map.id}/topics`, "POST", v)} /></details>
-        {options.length > 1 && <details><summary>Links between topics</summary>
-          <Form key={options.length} fields={[["fromTopicId", "First learn", options], ["toTopicId", "Then learn", options]]} submit="Add link" onSubmit={(v) => send(`/roadmaps/${map.id}/links`, "POST", v)} />
-          <ul>{map.topicLinks.map((l) => <li key={l.id}>{name(l.fromTopicId)} to {name(l.toTopicId)} <button onClick={() => remove("link", `/links/${l.id}`)}>Delete</button></li>)}</ul>
-        </details>}
-        <button onClick={() => remove("roadmap", `/roadmaps/${map.id}`, () => navigate("/dashboard"))}>Delete roadmap</button>
-      </section>}
+      {owner && <ManageRoadmap map={map} send={send} remove={remove} run={action.run} busy={action.busy} topicFields={topicFields}
+        onDelete={() => remove("roadmap", `/roadmaps/${map.id}`, () => navigate("/dashboard"))} />}
     </>
   );
 }

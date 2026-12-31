@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import RoadmapList from "../components/RoadmapList.jsx";
 import { api } from "../lib/api.js";
 
 export default function Dashboard() {
-  const [tab, setTab] = useState("mine");
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "saved" ? "saved" : "mine";
+  const setTab = (key) => setParams(key === "saved" ? { tab: key } : {});
   const [data, setData] = useState({});
   const [error, setError] = useState("");
   useEffect(() => {
