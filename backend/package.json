@@ -5,11 +5,11 @@
   "description": "Roadmap AI Backend",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
-    "postinstall": "prisma generate --schema=./prisma/schema.prisma",
-    "build": "prisma generate"
-  },
+  "start": "node src/server.js",
+  "dev": "nodemon src/server.js",
+  "postinstall": "prisma generate --schema=./prisma/schema.prisma",
+  "build": "prisma generate --schema=./prisma/schema.prisma"
+},
   "type": "module",
   "dependencies": {
     "@prisma/adapter-neon": "^7.10.1",
