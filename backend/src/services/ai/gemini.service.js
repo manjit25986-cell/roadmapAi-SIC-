@@ -152,13 +152,14 @@ Total study hours: ${totalHours}
 Preferences: ${preferences || "None"}
 `;
 
-  const response = await ai.chat.completions.create({
+  const response = await createWithRetry({
     model: MODEL,
     messages: [
       { role: "system", content: systemInstruction },
       { role: "user", content: userPrompt },
     ],
     temperature: 0.3,
+     reasoning_effort: "low",
     max_completion_tokens: 12000,
     response_format: {
       type: "json_schema",

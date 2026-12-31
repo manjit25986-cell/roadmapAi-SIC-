@@ -27,3 +27,13 @@ export const createLink = z.object({ fromTopicId: z.uuid(), toTopicId: z.uuid() 
 export const createResource = resource;
 export const updateResource = resource.partial();
 export const progress = z.object({ status: z.enum(["LEARNING", "DONE", "SKIPPED"]) });
+
+export const reschedule = z.object({
+  weeklyHours: z.number().int().min(1).max(80),
+  durationWeeks: z.number().int().min(1).max(104),
+});
+export const listQuery = z.object({
+  cursor: z.uuid().optional(),
+  q: z.string().trim().max(100).optional(),
+  tag: z.string().trim().toLowerCase().max(50).optional(),
+});

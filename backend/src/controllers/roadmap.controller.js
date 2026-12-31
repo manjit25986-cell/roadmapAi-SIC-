@@ -1,11 +1,11 @@
 import { z } from "zod";
 import * as service from "../services/roadmap.service.js";
-import { createLink, createTopic, updateRoadmap } from "../validators/schemas.js";
+import { createLink, createTopic, listQuery, reschedule, updateRoadmap } from "../validators/schemas.js";
 
 const uuid = z.uuid();
 
 export async function listPublic(req, res) {
-  res.json(await service.listPublic(req.query.cursor));
+  res.json(await service.listPublic(listQuery.parse(req.query)));
 }
 
 export async function getBySlug(req, res) {
@@ -42,3 +42,11 @@ export async function unsave(req, res) {
   res.sendStatus(204);
 }
 
+
+export async function copy(req, res) {
+  res.status(201).json(await service.copy(uuid.parse(req.params.id), res.locals.user.id));
+}
+
+export async function updateSchedule(req, res) {
+  res.json(await service.reschedule(uuid.parse(req.params.id), res.locals.user.id, reschedule.parse(req.body)));
+}

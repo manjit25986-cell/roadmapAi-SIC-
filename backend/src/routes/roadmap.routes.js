@@ -13,5 +13,7 @@ router.post("/:id/links", requireAuth, controller.addLink);
 router.get("/:id/progress", requireAuth, controller.getProgress);
 router.put("/:id/save", requireAuth, controller.save);
 router.delete("/:id/save", requireAuth, controller.unsave);
+router.post("/:id/copy", requireAuth, controller.copy);
+router.patch("/:id/schedule", requireAuth, controller.updateSchedule);
 
 export default router;
