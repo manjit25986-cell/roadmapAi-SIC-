@@ -6,7 +6,16 @@ import router from "./routes/index.js";
 
 const app = express();
 
-app.use(cors({ origin: "https://roadmap-ai-sic-gdly.vercel.app" }));
+app.use(
+    cors({
+        origin: [
+            "http://localhost:5173",
+            "https://roadmap-ai-sic-gdly.vercel.app"
+        ],
+        credentials: true,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
+    })
+);
 app.use(express.json());
 app.get("/", (_req, res) => res.send("Roadmap API is running!"));
 app.use("/api", router);
