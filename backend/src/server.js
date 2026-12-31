@@ -8,7 +8,7 @@ const app = express();
 
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://roadmap-ai-sic-gdly.vercel.app",
+  "https://roadmap-ai-sic-87nw.vercel.app",
   process.env.CLIENT_URL,
 ].filter(Boolean);
 
