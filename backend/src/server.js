@@ -6,20 +6,23 @@ import router from "./routes/index.js";
 
 const app = express();
 
-app.use(
-    cors({
-        origin: [
-            "http://localhost:5173",
-            "https://roadmap-ai-sic-gdly.vercel.app"
-        ],
-        credentials: true,
-        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
-    })
-);
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://roadmap-ai-sic-gdly.vercel.app",
+  process.env.CLIENT_URL,
+].filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
+
 app.get("/", (_req, res) => res.send("Roadmap API is running!"));
 app.use("/api", router);
 app.use(errorHandler);
 
-const port = process.env.PORT;
-app.listen(port, () => console.log(`Server running on port ${port}`));
+// Vercel uses the exported app; listen only when running locally
+if (!process.env.VERCEL) {
+  const port = process.env.PORT || 4000;
+  app.listen(port, () => console.log(`Server running on port ${port}`));
+}
+
+export default app;
