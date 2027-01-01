@@ -35,7 +35,7 @@ export default function App() {
   return (
     <div className={home ? "shell home" : "shell"}>
       <Navbar theme={theme} setMode={setMode} />
-      {(home || pathname === "/explore" || pathname === "/settings") && <InstallButton />}
+     {(home || pathname === "/settings") && <InstallButton />}
       <div className="workspace">
         {!home && !pathname.startsWith("/roadmap/") && <ContextHeader />}
         <motion.main key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
