@@ -1,4 +1,5 @@
 import { useAuth } from "../context/AuthContext.jsx";
+import InstallCard from "../components/InstallCard.jsx";
 import { logout } from "../lib/firebase.js";
 
 export default function Settings({ mode, setMode }) {
@@ -6,6 +7,7 @@ export default function Settings({ mode, setMode }) {
   return (
     <div className="settings">
       <h1>Settings</h1>
+      <InstallCard />
       <section className="card">
         <h3>Appearance</h3>
         <div className="segmented">
