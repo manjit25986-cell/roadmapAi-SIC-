@@ -1,5 +1,5 @@
-import { useAuth } from "../context/AuthContext.jsx";
 import InstallCard from "../components/InstallCard.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { logout } from "../lib/firebase.js";
 
 export default function Settings({ mode, setMode }) {

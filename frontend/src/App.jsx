@@ -1,5 +1,4 @@
 import { motion } from "motion/react";
-import InstallCard from "./components/InstallCard.jsx";
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import ContextHeader from "./components/ContextHeader.jsx";
@@ -12,8 +11,8 @@ import Explore from "./pages/Explore.jsx";
 import Generate from "./pages/Generate.jsx";
 import Settings from "./pages/Settings.jsx";
 import FlowLoader from "./components/FlowLoader.jsx";
+import InstallCard from "./components/InstallCard.jsx";
 import Roadmap from "./pages/Roadmap.jsx";
-import InstallButton from "./components/InstallButton.jsx";
 
 export default function App() {
   const { user, loading, error } = useAuth();
@@ -36,12 +35,11 @@ export default function App() {
   return (
     <div className={home ? "shell home" : "shell"}>
       <Navbar theme={theme} setMode={setMode} />
-      <InstallButton />
       <div className="workspace">
         {!home && !pathname.startsWith("/roadmap/") && <ContextHeader />}
         <motion.main key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
           {error && <p className="error">{error}</p>}
-          {pathname !== "/settings" && !pathname.startsWith("/roadmap/") && <InstallCard compact />}
+          {(home || pathname === "/explore") && <InstallCard />}
           <Routes>
             <Route path="/login" element={<Auth />} />
             <Route path="/" element={user ? <Navigate to="/explore" replace /> : <Landing />} />

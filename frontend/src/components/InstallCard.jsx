@@ -23,7 +23,7 @@ export default function InstallCard({ compact = false }) {
       <div>
         <h3>Install Pathly</h3>
         <p>{text}</p>
-        {canPrompt && <button onClick={install}>Install</button>}
+        <button onClick={() => (canPrompt ? install() : alert(text))}>Download app</button>
       </div>
       {compact && <button className="icon-btn" aria-label="Dismiss" onClick={dismiss}><X size={18} /></button>}
     </section>
