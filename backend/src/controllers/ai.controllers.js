@@ -27,7 +27,7 @@ export const generateRoadmapController = async (req, res) => {
   let aiRequestId;
 
   try {
-    const { goal, currentKnowledge, weeklyHours, durationWeeks, preferences } =
+    const { goal, experienceLevel, currentKnowledge, weeklyHours, durationWeeks, preferences } =
       req.body ?? {};
 
     // 1. Validate input
@@ -79,16 +79,25 @@ export const generateRoadmapController = async (req, res) => {
     aiRequestId = aiRequest.id;
 
     // 3. Generate with Groq (kept outside any database transaction)
-    const { roadmap, feasibility, tokensUsed } = await generateRoadmap({
+    const { roadmap, tokensUsed } = await generateRoadmap({
       goal: goal.trim(),
       currentKnowledge: typeof currentKnowledge === "string" ? currentKnowledge.trim() : "",
-      weeklyHours: hoursPerWeek,
-      durationWeeks: weeks,
-      preferences,
+      experienceLevel,
+      preferences: typeof preferences === "string" ? preferences.trim().slice(0, 1000) : "",
     });
 
-    // Fit topics into the user's weeks
-    scheduleTopics(roadmap.topics, hoursPerWeek, weeks);
+    // The full syllabus is kept: if it needs more weeks than asked, the plan gets longer
+    const totalHours = roadmap.topics.reduce((sum, t) => sum + t.estimatedHours, 0);
+    const needed = Math.ceil(totalHours / hoursPerWeek);
+    const planWeeks = Math.min(104, Math.max(weeks, needed));
+    const feasibility = {
+      status: needed <= weeks ? "REALISTIC" : needed <= weeks * 1.5 ? "TIGHT" : "UNREALISTIC",
+      message: needed <= weeks
+        ? "The full syllabus fits your time."
+        : `The full syllabus needs about ${totalHours} hours, roughly ${needed} weeks at ${hoursPerWeek} hours a week.`,
+      suggestedWeeks: needed,
+    };
+    scheduleTopics(roadmap.topics, hoursPerWeek, planWeeks);
 
     // 4. Save roadmap
     const savedRoadmap = await prisma.$transaction(
@@ -100,32 +109,30 @@ export const generateRoadmapController = async (req, res) => {
             slug: createSlug(roadmap.title),
             description: roadmap.description,
             weeklyHours: hoursPerWeek,
-            durationWeeks: weeks,
+            durationWeeks: planWeeks,
             visibility: "PRIVATE",
             isOfficial: false,
           },
         });
 
-        const topicIdMap = new Map();
+        // ids are made here so all topics can be saved in one query
+        const topicIdMap = new Map(roadmap.topics.map((t) => [t.key, randomUUID()]));
 
-        for (const topic of roadmap.topics) {
-          const createdTopic = await tx.topic.create({
-            data: {
-              roadmapId: newRoadmap.id,
-              title: topic.title,
-              kind: topic.kind,
-              level: topic.level,
-              content: topic.content,
-              x: topic.x,
-              y: topic.y,
-              estimatedHours: topic.estimatedHours,
-              startWeek: topic.startWeek,
-              endWeek: topic.endWeek,
-            },
-          });
-
-          topicIdMap.set(topic.key, createdTopic.id);
-        }
+        await tx.topic.createMany({
+          data: roadmap.topics.map((t) => ({
+            id: topicIdMap.get(t.key),
+            roadmapId: newRoadmap.id,
+            title: t.title,
+            kind: t.kind,
+            level: t.level,
+            content: t.content,
+            x: t.x,
+            y: t.y,
+            estimatedHours: t.estimatedHours,
+            startWeek: t.startWeek,
+            endWeek: t.endWeek,
+          })),
+        });
 
         const topicLinks = [];
         const resources = [];
@@ -226,9 +233,10 @@ export const generateRoadmapController = async (req, res) => {
       }
     }
 
-    return res.status(500).json({
+    const limited = error.status === 429;
+    return res.status(limited ? 429 : 500).json({
       success: false,
-      message: "Unable to generate roadmap. Please try again.",
+      message: limited ? "The AI is busy right now. Wait a minute and try again." : "Unable to generate roadmap. Please try again.",
     });
   }
 };

@@ -8,4 +8,4 @@ const app = initializeApp({
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 });
 export const auth = getAuth(app);
-export const logout = () => signOut(auth);
+export const logout = () => signOut(auth).then(() => window.location.replace("/"));

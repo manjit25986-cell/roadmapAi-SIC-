@@ -117,7 +117,7 @@ function Inner({ roadmap, progress, theme, onSelect, canTrack }) {
           edges={initial.edges.map((e) => ({ ...e, type: "smoothstep", animated: progress[e.source] === "DONE" && progress[e.target] === "LEARNING" }))}
           nodeTypes={nodeTypes} colorMode={theme} nodesConnectable={false} nodesDraggable={false} minZoom={0.15}
           onNodeClick={(_, n) => onSelect(n.id)}
-          fitView fitViewOptions={{ nodes: initial.nodes.length > 9 ? initial.nodes.slice(0, 6) : undefined, maxZoom: 1, padding: 0.15 }}
+          fitView fitViewOptions={{ nodes: !desktop ? initial.nodes.slice(0, 3) : initial.nodes.length > 9 ? initial.nodes.slice(0, 6) : undefined, maxZoom: desktop ? 1 : 1.25, padding: desktop ? 0.15 : 0.06 }}
         >
           <Background gap={24} />
           <Controls showInteractive={false} showFitView={false} position="bottom-left" />

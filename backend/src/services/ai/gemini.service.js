@@ -1,242 +1,118 @@
 import Groq from "groq-sdk";
 
-const ai = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
-const MODEL = "openai/gpt-oss-20b";
-const KINDS = ["MAIN", "SUBTOPIC", "CHECKPOINT"];
-const FORMATS = ["ARTICLE", "VIDEO", "COURSE", "DOCS", "BOOK"];
+// maxRetries: on a 429 the SDK waits as long as Groq asks, then tries again
+const ai = new Groq({ apiKey: process.env.GROQ_API_KEY, maxRetries: 6 });
+const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 const LEVELS = ["BEGINNER", "INTERMEDIATE", "ADVANCED"];
-const FEASIBILITY = ["REALISTIC", "TIGHT", "UNREALISTIC"];
+const FORMATS = ["ARTICLE", "VIDEO", "COURSE", "DOCS", "BOOK"];
 
-const string = { type: "string" };
-const number = { type: "number" };
-const strings = { type: "array", items: string };
+const str = { type: "string" };
+// no size limits here: Groq rejects the whole reply if the AI returns one item too many
+const list = (items) => ({ type: "array", items });
+const object = (properties) => ({ type: "object", additionalProperties: false, properties, required: Object.keys(properties) });
+const oneOf = (values) => ({ type: "string", enum: values });
 
-// Strict mode: every property is required, no extras
-const object = (properties) => ({
-  type: "object",
-  additionalProperties: false,
-  properties,
-  required: Object.keys(properties),
+const outlineSchema = object({
+  title: str,
+  description: str,
+  tags: list(str),
+  modules: list(object({ title: str, level: oneOf(LEVELS), summary: str })),
 });
 
-const resourceSchema = object({
-  title: string,
-  url: string,
-  format: { type: "string", enum: FORMATS },
-  isFree: { type: "boolean" },
+const moduleSchema = object({
+  topics: list(object({
+    title: str,
+    kind: oneOf(["SUBTOPIC", "CHECKPOINT"]),
+    branch: { type: "integer" },
+    content: str,
+    estimatedHours: { type: "number" },
+    resources: list(object({ title: str, url: str, format: oneOf(FORMATS), isFree: { type: "boolean" } })),
+  })),
 });
 
-const topicSchema = object({
-  key: string,
-  title: string,
-  kind: { type: "string", enum: KINDS },
-  level: { type: "string", enum: LEVELS },
-  content: string,
-  estimatedHours: number,
-  x: number,
-  y: number,
-  dependencies: strings,
-  resources: { type: "array", items: resourceSchema },
-});
-
-const feasibilitySchema = object({
-  status: { type: "string", enum: FEASIBILITY },
-  message: string,
-  suggestedWeeks: number,
-});
-
-// feasibility comes first so the model judges the time before building topics
-const roadmapSchema = object({
-  feasibility: feasibilitySchema,
-  title: string,
-  description: string,
-  tags: strings,
-  topics: { type: "array", minItems: 1, maxItems: 80, items: topicSchema },
-});
-
-function validateGraph(topics) {
-  const topicMap = new Map();
-
-  for (const topic of topics) {
-    if (!topic.key?.trim() || topicMap.has(topic.key)) {
-      throw new Error(`Invalid or duplicate topic key: ${topic.key}`);
-    }
-    topicMap.set(topic.key, topic);
-  }
-
-  const visited = new Set();
-  const active = new Set();
-
-  function dfs(key) {
-    if (!topicMap.has(key)) throw new Error(`Unknown dependency: ${key}`);
-    if (active.has(key)) throw new Error("Circular dependency detected");
-    if (visited.has(key)) return;
-
-    active.add(key);
-    topicMap.get(key).dependencies.forEach(dfs);
-    active.delete(key);
-    visited.add(key);
-  }
-
-  topics.forEach((topic) => dfs(topic.key));
-}
-
-function validateRoadmap(roadmap) {
-  if (!roadmap?.title || !Array.isArray(roadmap.tags) || !roadmap.topics?.length) {
-    throw new Error("Invalid or empty roadmap");
-  }
-
-  if (roadmap.topics.length > 80) {
-    throw new Error("Generated roadmap contains too many topics");
-  }
-
-  const f = roadmap.feasibility;
-  if (
-    !f ||
-    !FEASIBILITY.includes(f.status) ||
-    typeof f.message !== "string" ||
-    !Number.isFinite(f.suggestedWeeks) ||
-    f.suggestedWeeks < 1
-  ) {
-    throw new Error("Invalid feasibility assessment");
-  }
-
-  for (const topic of roadmap.topics) {
-    if (
-      !KINDS.includes(topic.kind) ||
-      !LEVELS.includes(topic.level) ||
-      !Number.isFinite(topic.x) ||
-      !Number.isFinite(topic.y) ||
-      !Number.isFinite(topic.estimatedHours) ||
-      topic.estimatedHours < 0 ||
-      !Array.isArray(topic.dependencies) ||
-      !Array.isArray(topic.resources)
-    ) {
-      throw new Error(`Invalid topic structure: ${topic.key}`);
-    }
-
-    // Drop bad links instead of failing the whole roadmap
-    topic.resources = topic.resources.filter(
-      (r) => FORMATS.includes(r.format) && /^https?:\/\/\S+$/.test(r.url)
-    );
-  }
-
-  validateGraph(roadmap.topics);
-}
-
-function validateInput({ goal, weeklyHours, durationWeeks }) {
-  const fail = (message) => {
-    const error = new Error(message);
-    error.status = 400;
-    throw error;
-  };
-
-  if (!goal || !String(goal).trim()) fail("Please enter a learning goal.");
-  if (!Number.isFinite(weeklyHours) || weeklyHours <= 0 || weeklyHours > 100) {
-    fail("Weekly study hours must be between 1 and 100.");
-  }
-  if (!Number.isFinite(durationWeeks) || durationWeeks < 1 || durationWeeks > 260) {
-    fail("Duration must be between 1 and 260 weeks.");
-  }
-}
-
-async function createWithRetry(params, attempts = 3) {
-  for (let i = 1; ; i++) {
+// one small structured request; returns the data and the tokens it used
+async function ask(name, schema, system, user, maxTokens) {
+  for (let attempt = 1; ; attempt++) {
     try {
-      return await ai.chat.completions.create(params);
+      const res = await ai.chat.completions.create({
+        model: MODEL,
+        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+        temperature: 0.3,
+        reasoning_effort: "low",
+        max_completion_tokens: maxTokens,
+        response_format: { type: "json_schema", json_schema: { name, strict: true, schema } },
+      });
+      const choice = res.choices?.[0];
+      if (choice?.finish_reason === "length") throw new Error("AI output was cut off");
+      return { data: JSON.parse(choice.message.content), tokens: res.usage?.total_tokens ?? 0 };
     } catch (error) {
-      const badJson = error.error?.error?.code === "json_validate_failed";
-      if (!badJson || i === attempts) throw error;
-      console.warn(`Invalid AI output, retrying (${i}/${attempts - 1})`);
+      // rate limits are already retried by the SDK
+      if (attempt === 3 || error.status === 429) throw error;
+      console.warn(`AI call "${name}" failed, retrying: ${error.message}`);
     }
   }
 }
 
-export async function generateRoadmap(input) {
-  const {
-    goal,
-    weeklyHours,
-    durationWeeks,
-    currentKnowledge = "",
-    preferences = "",
-  } = input;
+export async function generateRoadmap({ goal, experienceLevel = "Beginner", currentKnowledge = "", preferences = "" }) {
+  const learner = `Goal: ${goal}
+Current level: ${experienceLevel}
+Already knows: ${currentKnowledge || "not stated"}
+Extra information from the learner: ${preferences || "none"}`;
 
-  validateInput({ goal, weeklyHours, durationWeeks });
+  // Step 1: the modules of the whole syllabus
+  const outline = await ask("outline", outlineSchema,
+    `You design complete syllabuses. Split the goal into 6-10 modules covering everything from first basics to advanced, job-ready work.
+Order them BEGINNER, then INTERMEDIATE, then ADVANCED. Modules must not overlap.
+If the learner already knows something, shorten or skip it and start at their level.
+Follow the extra information closely: it decides the focus, tools and technologies.`,
+    learner, 2500);
 
-  const totalHours = weeklyHours * durationWeeks;
+  const modules = [...outline.data.modules].sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
+  const plan = modules.map((m, i) => `${i + 1}. ${m.title}`).join("\n");
 
-  const systemInstruction = `
-You are an expert learning roadmap architect.
-Create a practical, personalized roadmap that takes the learner from their current point to a strong working level.
-
-Step 1 - Feasibility (fill the "feasibility" object first, be honest, not encouraging):
-- REALISTIC: the goal can be reached to a useful level within the given total hours.
-- TIGHT: possible only with consistent effort or a narrower scope.
-- UNREALISTIC: cannot be reached in the given time. Examples: a whole career-level skill in a few days, or far more material than the hours allow.
-- "message": 1-2 sentences explaining the verdict. If TIGHT or UNREALISTIC, say what is realistic or what was left out.
-- "suggestedWeeks": the number of weeks (at the same weekly hours) that would realistically fit the full goal. For REALISTIC, use the given duration.
-
-Step 2 - Roadmap:
-1. There is no fixed experience level. Build ONE continuous roadmap that moves through BEGINNER -> INTERMEDIATE -> ADVANCED in order.
-2. If the learner states existing knowledge, skip or shorten what they already know and start at the right point. Do not include BEGINNER topics they clearly have already covered.
-3. Set "level" on every topic. Level must never go backwards along the progression, so all BEGINNER topics come first, then INTERMEDIATE, then ADVANCED. A MAIN heading has the level of the section it introduces.
-4. If UNREALISTIC, still build the best reduced-scope roadmap that fits the given hours, and cut the least essential advanced material first.
-5. Follow the learner's preferences.
-6. Use MAIN for section headings, SUBTOPIC for concepts, CHECKPOINT for projects and assessments.
-7. Set estimatedHours for every topic. MAIN headings use 0.
-8. The sum of estimatedHours must be close to the total study hours given. Cut or add depth to fit. Do not exceed it.
-9. Give every topic a unique key.
-10. Dependencies are real prerequisites, use existing keys, and never form a cycle.
-11. Use x for progression and y to separate parallel topics, with consistent spacing.
-12. Never invent resource URLs. If unsure, use an empty resources array.
-13. Avoid repetitive topics.
-14. Every topic MUST include "kind" and "level". Never omit them.
-`;
-
-  const userPrompt = `
-Learning goal: ${goal}
-What the learner already knows: ${currentKnowledge || "Starting from zero"}
-Weekly study hours: ${weeklyHours}
-Duration: ${durationWeeks} weeks
-Total study hours: ${totalHours}
-Preferences: ${preferences || "None"}
-`;
-
-  const response = await createWithRetry({
-    model: MODEL,
-    messages: [
-      { role: "system", content: systemInstruction },
-      { role: "user", content: userPrompt },
-    ],
-    temperature: 0.3,
-    reasoning_effort: "low",
-    max_completion_tokens: 12000,
-    response_format: {
-      type: "json_schema",
-      json_schema: { name: "learning_roadmap", strict: true, schema: roadmapSchema },
-    },
-  });
-
-  const choice = response.choices?.[0];
-
-  if (choice?.finish_reason === "length") {
-    throw new Error("Roadmap generation was truncated");
-  }
-
-  if (!choice?.message?.content) {
-    throw new Error("Groq returned an empty response");
-  }
-
-  const parsed = JSON.parse(choice.message.content);
-  validateRoadmap(parsed);
-
-  // Keep feasibility separate so it doesn't leak into your database save
-  const { feasibility, ...roadmap } = parsed;
-
-  return {
-    roadmap,
-    feasibility,
-    tokensUsed: response.usage?.total_tokens ?? null,
+  // Step 2: every topic, one module at a time to stay inside rate limits
+  const topics = [];
+  let tokensUsed = outline.tokens;
+  // adds a topic below the given parents and returns its key
+  const add = (topic, dependencies) => {
+    const key = `t${topics.length}`;
+    topics.push({ ...topic, key, dependencies, x: 0, y: topics.length * 100 });
+    return key;
   };
+  let previous = []; // the last project, which the next module follows
+
+  for (const [i, module] of modules.entries()) {
+    const { data, tokens } = await ask("module", moduleSchema,
+      `You write one module of a syllabus in full detail.
+Give 7-12 topics in learning order, specific enough that nothing important is missing.
+"branch": split the topics into 2 or 3 related groups that can be studied side by side, and give each topic its group number.
+"content": one sentence on why it matters, then a new line "Learn:" followed by 4-6 short lines, each starting with "- ".
+End with one CHECKPOINT: a practical project for this module.
+"estimatedHours": a realistic whole number.
+"resources": at most one official documentation page whose URL you are sure of, otherwise empty.`,
+      `${learner}\nAll modules:\n${plan}\nWrite module ${i + 1}: ${module.title} (${module.level}). ${module.summary}`, 3500);
+
+    tokensUsed += tokens;
+    const head = add({ title: module.title, kind: "MAIN", level: module.level, content: module.summary, estimatedHours: 0, resources: [] }, previous);
+    const clean = ({ branch, ...t }) => ({
+      ...t,
+      level: module.level,
+      estimatedHours: Math.max(1, Math.round(t.estimatedHours)),
+      resources: t.resources.filter((r) => /^https:\/\/\S+$/.test(r.url)).slice(0, 1),
+    });
+
+    // each branch is its own chain hanging from the module heading
+    const tips = new Map();
+    for (const t of data.topics.filter((t) => t.kind !== "CHECKPOINT")) {
+      tips.set(t.branch, add(clean(t), [tips.get(t.branch) ?? head]));
+    }
+
+    // the project joins the branches back together
+    let end = tips.size ? [...tips.values()] : [head];
+    for (const t of data.topics.filter((t) => t.kind === "CHECKPOINT")) end = [add(clean(t), end)];
+    previous = end;
+  }
+
+  const { title, description, tags } = outline.data;
+  return { roadmap: { title, description, tags: tags.slice(0, 6), topics }, tokensUsed };
 }

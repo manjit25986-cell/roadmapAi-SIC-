@@ -103,7 +103,7 @@ export default function Roadmap({ theme }) {
   };
 
   return (
-    <div className="rm">
+    <div className="pv rm">
       <header className="rm-head">
         <h1>{map.title}</h1>
         {map.description && <Describe text={map.description} />}

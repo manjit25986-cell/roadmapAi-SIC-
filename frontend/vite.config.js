@@ -7,22 +7,18 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['logo.svg', 'apple-touch-icon.png'],
+      includeAssets: ['icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'Pathly',
-        short_name: 'Pathly',
-        description: 'Learning roadmaps sized to the hours you have.',
-        id: '/',
+        name: 'PrepAI',
+        short_name: 'PrepAI',
         start_url: '/',
-        scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#f4f5f9',
-        theme_color: '#4655a8',
+        background_color: '#4f46e5',
+        theme_color: '#4f46e5',
         icons: [
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       }
     })

@@ -1,100 +1,62 @@
-import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import FlowLoader from "../components/FlowLoader.jsx";
 import { api } from "../lib/api.js";
 
-const HOURS = [3, 5, 10, 15, 20];
-const WEEKS = [4, 8, 12, 24, 52];
-const IDEAS = ["Backend developer", "Data analyst", "UI design", "Learn guitar", "IELTS preparation"];
-
-function readDraft() {
-  try { return JSON.parse(sessionStorage.getItem("pathly:draft") || "{}"); } catch { return {}; }
-}
-
-function Picker({ label, name, values, value, unit, min, max, onChange }) {
-  return (
-    <fieldset className="picker">
-      <legend>{label}</legend>
-      <div className="chips scroll">
-        {values.map((v) => <button type="button" key={v} className="chip action" aria-pressed={Number(value) === v} onClick={() => onChange(v)}>{v}</button>)}
-      </div>
-      <label className="inline">
-        <span className="sr-only">{label}, custom</span>
-        <input name={name} type="number" inputMode="numeric" min={min} max={max} required value={value} onChange={(e) => onChange(e.target.value)} />
-        <span>{unit}</span>
-      </label>
-    </fieldset>
-  );
-}
+const LEVELS = [["Beginner", "Starting from zero"], ["Intermediate", "Know the basics"], ["Advanced", "Going deeper"]];
+const IDEAS = ["Backend developer", "Data analyst", "UI design", "Cloud engineer"];
 
 export default function Generate() {
   const navigate = useNavigate();
-  const [form, setForm] = useState(() => {
-    const d = readDraft();
-    return { goal: d.goal ?? "", known: "", weeklyHours: d.weeklyHours ?? 10, durationWeeks: d.durationWeeks ?? 12, preferences: "" };
-  });
+  const [form, setForm] = useState(() => ({ goal: "", experienceLevel: "Beginner", weeklyHours: 10, durationWeeks: 12, preferences: "", ...JSON.parse(sessionStorage.getItem("pathly:draft") ?? "{}") }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => { sessionStorage.removeItem("pathly:draft"); }, []);
-  const set = (name) => (value) => setForm((f) => ({ ...f, [name]: value }));
-  const total = Number(form.weeklyHours) * Number(form.durationWeeks);
+  const set = (name, value) => setForm((f) => ({ ...f, [name]: value }));
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setError("");
     try {
-      const res = await api("/ai/generate-roadmap", "POST", {
-        goal: form.goal.trim(),
-        currentKnowledge: form.known.trim(),
-        weeklyHours: Number(form.weeklyHours),
-        durationWeeks: Number(form.durationWeeks),
-        preferences: form.preferences.trim(),
-      });
-      navigate(`/roadmap/${res.data.slug}`, { state: { feasibility: res.feasibility ?? null } });
+      const { data } = await api("/ai/generate-roadmap", "POST", form);
+      sessionStorage.removeItem("pathly:draft");
+      navigate(`/roadmap/${data.slug}`);
     } catch (err) { setError(err.message); setBusy(false); }
   }
 
-  if (busy) {
-    return (
-      <div className="building" role="status">
-        <FlowLoader />
-        <h1>Building your roadmap</h1>
-        <p className="lede">This usually takes under a minute. Keep this screen open.</p>
-      </div>
-    );
-  }
+  if (busy) return <FlowLoader label="Building your roadmap" />;
+  const slider = (name, label, min, max, unit) => (
+    <label className="slide">
+      <span>{label}<b>{form[name]} {unit}</b></span>
+      <input type="range" min={min} max={max} value={form[name]} onChange={(e) => set(name, Number(e.target.value))} />
+    </label>
+  );
 
   return (
-    <form className="generate" onSubmit={submit}>
-      <header className="page-head">
-        <h1 className="page-title">New roadmap</h1>
-        <p className="lede">Tell us the goal and the time you have. We’ll lay out the path from first steps to advanced work.</p>
-      </header>
-
-      <label className="big-field">What do you want to learn?
-        <textarea required rows="2" maxLength={200} placeholder="Become a backend developer" value={form.goal} onChange={(e) => set("goal")(e.target.value)} />
-      </label>
-      <div className="chips scroll" aria-label="Ideas">
-        {IDEAS.map((i) => <button type="button" key={i} className="chip action" onClick={() => set("goal")(i)}>{i}</button>)}
-      </div>
-
-      <label><span>What do you already know? <span className="muted">Optional</span></span>
-        <input maxLength={300} placeholder="For example: basic HTML and CSS. Leave empty if you’re starting from zero." value={form.known} onChange={(e) => set("known")(e.target.value)} />
-      </label>
-
-      <Picker label="Hours per week" name="weeklyHours" values={HOURS} value={form.weeklyHours} unit="hours" min={1} max={80} onChange={set("weeklyHours")} />
-      <Picker label="For how many weeks" name="durationWeeks" values={WEEKS} value={form.durationWeeks} unit="weeks" min={1} max={104} onChange={set("durationWeeks")} />
-      {total > 0 && <p className="total">That’s <strong>{total} hours</strong> of study in total.</p>}
-
-      <details className="more">
-        <summary>Add preferences</summary>
-        <label><span>Anything else? <span className="muted">Optional</span></span>
-          <textarea rows="3" maxLength={1000} placeholder="For example: prefer video courses, build projects early." value={form.preferences} onChange={(e) => set("preferences")(e.target.value)} />
-        </label>
-      </details>
-
+    <motion.form className="maker" onSubmit={submit} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
+      <section>
+        <h2><i>1</i>Your goal</h2>
+        <input required maxLength={200} aria-label="Your goal" placeholder="Become a backend developer" value={form.goal} onChange={(e) => set("goal", e.target.value)} />
+        <div className="picks">{IDEAS.map((i) => <button type="button" key={i} aria-pressed={form.goal === i} onClick={() => set("goal", i)}>{i}</button>)}</div>
+      </section>
+      <section>
+        <h2><i>2</i>Where you are now</h2>
+        <div className="levels">{LEVELS.map(([level, hint]) => (
+          <button type="button" key={level} aria-pressed={form.experienceLevel === level} onClick={() => set("experienceLevel", level)}><strong>{level}</strong><small>{hint}</small></button>
+        ))}</div>
+      </section>
+      <section>
+        <h2><i>3</i>Your time</h2>
+        {slider("weeklyHours", "Hours a week", 1, 80, "h")}
+        {slider("durationWeeks", "Duration", 1, 104, "weeks")}
+        <p className="total">About <b>{form.weeklyHours * form.durationWeeks} hours</b> of learning</p>
+      </section>
+      <section>
+        <h2><i>4</i>Anything else?</h2>
+        <textarea rows="3" maxLength={1000} aria-label="Preferences" placeholder="Optional: what you already know, how you like to learn" value={form.preferences} onChange={(e) => set("preferences", e.target.value)} />
+      </section>
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="submit">Build my roadmap</button>
-    </form>
+      <button className="go">Create my roadmap →</button>
+    </motion.form>
   );
 }
