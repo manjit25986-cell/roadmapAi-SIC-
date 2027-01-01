@@ -15,7 +15,7 @@ const allowedOrigins = [
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
-app.get("/api", (_req, res) => res.send("Roadmap API is running!"));
+app.get("/", (_req, res) => res.send("Roadmap API is running!"));
 app.use("/api", router);
 app.use(errorHandler);
 

@@ -2,7 +2,7 @@
 
 The API for Pathly, a site that turns a learning goal or an exam such as SSC CGL into a roadmap you can follow. This part handles login, AI generation, progress and saved roadmaps.
 
-**Live api:** https://roadmap-ai-sic.vercel.app/api
+**Live api:** https://roadmap-ai-sic.vercel.app
 
 ## Technologies
 
