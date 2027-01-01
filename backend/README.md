@@ -1,84 +1,90 @@
-# Roadmap API
+# Pathly Backend
 
-Backend for creating, sharing and following learning roadmaps, with AI generation.
+The API for Pathly, a site that turns a learning goal or an exam such as SSC CGL into a roadmap you can follow. This part handles login, AI generation, progress and saved roadmaps.
 
-**Stack:** Node.js, Express 5, Prisma 7, PostgreSQL (Neon), Firebase Auth, Zod, Groq (`openai/gpt-oss-20b`).
+**Live site:** https://roadmap-ai-sic-87nw.vercel.app
 
-**Flow:** route → auth middleware → controller → service → Prisma.
+## Technologies
+
+- Node.js 24 and Express 5
+- PostgreSQL on Neon, with Prisma 7
+- Firebase Authentication
+- Groq (`openai/gpt-oss-20b`) for generating roadmaps
+- Zod for checking input
 
 ## Setup
 
-Requires Node.js 22.18 or newer (the generated Prisma client is TypeScript).
+You need Node 24, a Neon database, a Firebase project and a Groq API key.
 
 ```bash
+git clone https://github.com/manjit25986-cell/roadmapAi-SIC-.git
+cd roadmapAi-SIC-/backend
 npm install
-cp .env.example .env      # then fill it in
-npx prisma generate
-npx prisma migrate deploy
-npm run dev               # or: npm start
+cp .env.example .env
 ```
 
-| Variable | Description |
+Fill in `.env`:
+
+| Variable | What it's for |
 |---|---|
-| `DATABASE_URL` | Neon Postgres connection string |
-| `FIREBASE_PROJECT_ID` | Firebase project used to verify ID tokens |
-| `GROQ_API_KEY` | Required, the server will not start without it |
-| `PORT` | Default `4000` |
-| `AI_DAILY_LIMIT` | AI generations per user per 24 hours, default `5` |
+| `DATABASE_URL` | Neon connection string |
+| `FIREBASE_PROJECT_ID` | Used to check login tokens |
+| `GROQ_API_KEY` | The server won't start without it |
+| `GROQ_MODEL` | Optional. Defaults to `openai/gpt-oss-20b` |
+| `AI_DAILY_LIMIT` | Roadmaps per user per day. Defaults to 5 |
+| `CLIENT_URL` | Your frontend URL, so CORS lets it through |
+| `PORT` | Defaults to 4000 |
 
-CORS allows `http://localhost:5173` only; change it in `src/server.js`.
+Then create the tables and start the server:
 
-### If your database already ran the old migrations
+```bash
+npx prisma migrate deploy
+npm run dev
+```
 
-The `CREATE EXTENSION IF NOT EXISTS pg_trgm;` line was added to the `20261230083722_init` migration. Editing an applied migration changes its checksum, so `prisma migrate dev` may report it as modified and ask to reset the database, **which deletes all data**. Do not accept a reset on a database you care about. `prisma migrate deploy` does not reset.
+It runs at http://localhost:4000 unless you set `PORT`.
 
-## Authentication
+## Where things are
 
-Send a Firebase ID token: `Authorization: Bearer <token>`. The token must include an email. The user is created on first login.
+A request goes route, auth check, controller, service, database.
 
-## Access rules
+```
+prisma/            schema and migrations
+src/routes/        URLs
+src/controllers/   reads the request, sends the response
+src/services/      the actual logic (AI code is in services/ai)
+src/validators/    input rules
+src/middlewares/   auth and errors
+```
 
-| Visibility | Who can view |
-|---|---|
-| `PUBLIC` | Anyone, and it appears in the public list |
-| `UNLISTED` | Anyone with the link |
-| `PRIVATE` | Owner only; others get `404` |
+## API routes
 
-Only the owner can edit or delete. Others get `403` (or `404` if it is private).
+All routes start with `/api`. "Login" means you must send a Firebase ID token.
 
-## Endpoints
+| Route | What it does | Login |
+|---|---|---|
+| `GET /me` | Your account (created on first sign-in) | Yes |
+| `GET /me/roadmaps` | Roadmaps you own | Yes |
+| `GET /me/saved` | Roadmaps you saved | Yes |
+| `POST /ai/generate-roadmap` | Builds a new roadmap from your goal | Yes |
+| `GET /roadmaps` | Lists public roadmaps, 20 at a time | No |
+| `GET /roadmaps/:slug` | Opens one roadmap with its topics and links | Only if private |
+| `PATCH /roadmaps/:id` | Changes title, description or visibility | Owner |
+| `DELETE /roadmaps/:id` | Deletes it | Owner |
+| `POST /roadmaps/:id/copy` | Makes your own private copy | Yes |
+| `PATCH /roadmaps/:id/schedule` | Re-plans the study weeks | Owner |
+| `PUT /roadmaps/:id/save` | Saves it to your list | Yes |
+| `DELETE /roadmaps/:id/save` | Removes it from your list | Yes |
+| `GET /roadmaps/:id/progress` | Your progress on it | Yes |
+| `POST /roadmaps/:id/topics` | Adds a topic | Owner |
+| `POST /roadmaps/:id/links` | Connects two topics | Owner |
+| `PATCH /topics/:id` | Edits a topic | Owner |
+| `DELETE /topics/:id` | Deletes a topic | Owner |
+| `PUT /topics/:id/progress` | Marks it learning, done or skipped | Yes |
+| `POST /topics/:id/resources` | Adds a study link | Owner |
+| `PATCH /resources/:id` | Edits a study link | Owner |
+| `DELETE /resources/:id` | Deletes a study link | Owner |
+| `DELETE /links/:id` | Removes a connection | Owner |
 
-All paths start with `/api`. Auth: ✔ required, ○ optional, – none.
+Unlisted roadmaps open for anyone with the link. Private ones open only for their owner.
 
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| GET | `/roadmaps?cursor=` | – | Public roadmaps, newest first, 20 per page. Returns `{ items, nextCursor }` |
-| GET | `/roadmaps/:slug` | ○ | Roadmap with creator, topics, resources and links |
-| PATCH | `/roadmaps/:id` | ✔ | `title`, `description`, `visibility` |
-| DELETE | `/roadmaps/:id` | ✔ | Delete roadmap and its contents |
-| POST | `/roadmaps/:id/topics` | ✔ | `title`, optional `content`, `kind`, `x`, `y` |
-| POST | `/roadmaps/:id/links` | ✔ | `fromTopicId`, `toTopicId` |
-| GET | `/roadmaps/:id/progress` | ✔ | Your progress on this roadmap |
-| PUT | `/roadmaps/:id/save` | ✔ | Save |
-| DELETE | `/roadmaps/:id/save` | ✔ | Unsave |
-| PATCH | `/topics/:id` | ✔ | Update topic |
-| DELETE | `/topics/:id` | ✔ | Delete topic |
-| PUT | `/topics/:id/progress` | ✔ | `status`: `LEARNING`, `DONE`, `SKIPPED` |
-| POST | `/topics/:id/resources` | ✔ | `title`, `url`, `format`, optional `isFree`, `position` |
-| PATCH | `/resources/:id` | ✔ | Update resource |
-| DELETE | `/resources/:id` | ✔ | Delete resource |
-| DELETE | `/links/:id` | ✔ | Delete link |
-| GET | `/me` | ✔ | Current user |
-| GET | `/me/roadmaps` | ✔ | Your roadmaps, latest update first |
-| GET | `/me/saved` | ✔ | Saved roadmaps, newest first |
-| POST | `/ai/generate-roadmap` | ✔ | `goal`, optional `experienceLevel`, `weeklyHours`, `duration`, `preferences` |
-
-`format` is one of `ARTICLE`, `VIDEO`, `COURSE`, `DOCS`, `BOOK`. `kind` is `MAIN`, `SUBTOPIC` or `CHECKPOINT`.
-
-**Errors:** `400` invalid input, `401` missing or bad token, `403` not allowed, `404` not found, `409` already exists, `429` daily AI limit, `500` server error.
-
-The AI limit covers a rolling 24 hours. Failed generations do not count against it.
-
-## Not built yet
-
-Tag endpoints, forking and images (marked "later" in the template). There is also no endpoint for creating an empty roadmap; roadmaps are created by AI generation.
