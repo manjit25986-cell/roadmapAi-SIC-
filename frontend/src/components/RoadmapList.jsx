@@ -1,24 +1,42 @@
-import { motion } from "motion/react";
+import { CalendarDays, Clock } from "lucide-react";
 import { Link } from "react-router";
-import { Card } from "./ui.jsx";
-import FlowLoader from "./FlowLoader.jsx";
 
-export default function RoadmapList({ items, empty }) {
-  if (!items) return <FlowLoader />;
-  if (!items.length) return <p className="muted">{empty}</p>;
+const VISIBILITY = { PRIVATE: "Private", UNLISTED: "Link only", PUBLIC: "Public" };
+
+// Each card reads like a ticket: what it is on top, how long it takes below the dashed line.
+export default function RoadmapList({ items, empty, showVisibility = false, action = null }) {
+  if (!items) {
+    return (
+      <ul className="cards" aria-busy="true" aria-label="Loading roadmaps">
+        {[0, 1, 2, 3].map((i) => <li key={i} className="rcard skeleton" />)}
+      </ul>
+    );
+  }
+  if (!items.length) return <div className="empty"><p>{empty}</p>{action}</div>;
+
   return (
-    <ul className="list">
-      {items.map((r) => (
-        <motion.li key={r.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} whileHover={{ y: -2 }}>
-          <Card>
-            <Link to={`/roadmap/${r.slug}`}>
-              <h3>{r.title}</h3>
-              <p>{r.description}</p>
-              <small>{[r.durationWeeks && `${r.durationWeeks} weeks`, ...(r.tags ?? []).slice(0, 3)].filter(Boolean).join(", ")}</small>
+    <ul className="cards">
+      {items.map((r) => {
+        const by = r.creator?.fullName || r.creator?.username;
+        return (
+          <li key={r.id}>
+            <Link className="rcard" to={`/roadmap/${r.slug}`}>
+              <div className="rcard-body">
+                <h3>{r.title}</h3>
+                {r.description && <p className="rcard-desc">{r.description}</p>}
+                {r.tags?.length > 0 && <div className="chips">{r.tags.slice(0, 3).map((t) => <span key={t} className="chip">{t}</span>)}</div>}
+              </div>
+              <footer className="rcard-foot">
+                <span className="fact"><CalendarDays size={15} aria-hidden="true" />{r.durationWeeks ? `${r.durationWeeks} weeks` : "No schedule"}</span>
+                {r.weeklyHours && <span className="fact"><Clock size={15} aria-hidden="true" />{r.weeklyHours} h/week</span>}
+                {showVisibility
+                  ? <span className="badge" data-v={r.visibility}>{VISIBILITY[r.visibility]}</span>
+                  : by && <span className="by">{by}</span>}
+              </footer>
             </Link>
-          </Card>
-        </motion.li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 }

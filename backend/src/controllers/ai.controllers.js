@@ -27,7 +27,7 @@ export const generateRoadmapController = async (req, res) => {
   let aiRequestId;
 
   try {
-    const { goal, experienceLevel, weeklyHours, durationWeeks, preferences } =
+    const { goal, currentKnowledge, weeklyHours, durationWeeks, preferences } =
       req.body ?? {};
 
     // 1. Validate input
@@ -79,9 +79,9 @@ export const generateRoadmapController = async (req, res) => {
     aiRequestId = aiRequest.id;
 
     // 3. Generate with Groq (kept outside any database transaction)
-    const { roadmap, tokensUsed } = await generateRoadmap({
+    const { roadmap, feasibility, tokensUsed } = await generateRoadmap({
       goal: goal.trim(),
-      experienceLevel,
+      currentKnowledge: typeof currentKnowledge === "string" ? currentKnowledge.trim() : "",
       weeklyHours: hoursPerWeek,
       durationWeeks: weeks,
       preferences,
@@ -114,6 +114,7 @@ export const generateRoadmapController = async (req, res) => {
               roadmapId: newRoadmap.id,
               title: topic.title,
               kind: topic.kind,
+              level: topic.level,
               content: topic.content,
               x: topic.x,
               y: topic.y,
@@ -208,6 +209,7 @@ export const generateRoadmapController = async (req, res) => {
     return res.status(201).json({
       success: true,
       message: "Roadmap generated successfully",
+      feasibility,
       data: fullRoadmap,
     });
   } catch (error) {

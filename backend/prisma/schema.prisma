@@ -30,6 +30,14 @@ enum TopicKind {
   @@map("topic_kind")
 }
 
+enum TopicLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+
+  @@map("topic_level")
+}
+
 enum ResourceFormat {
   ARTICLE
   VIDEO
@@ -125,6 +133,7 @@ model Topic {
   roadmapId String    @map("roadmap_id") @db.Uuid
   title     String
   kind      TopicKind @default(MAIN)
+  level     TopicLevel?
   content   String?   @db.Text
   x         Float     @default(0) @db.Real
   y         Float     @default(0) @db.Real
