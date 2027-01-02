@@ -1,0 +1,484 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/components/RoadmapGraph.jsx</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/components</a> RoadmapGraph.jsx</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>0/73</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>0/55</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>0/24</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>0/57</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import dagre from "@dagrejs/dagre";
+import { Background, Controls, Handle, MiniMap, Position, ReactFlow, ReactFlowProvider, getNodesBounds, getViewportForBounds, useNodesState, useReactFlow } from "@xyflow/react";
+import { toPng } from "html-to-image";
+import { Check, Download, Lock, Maximize2, Minus, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { DESKTOP, useMedia } from "../lib/hooks.js";
+import { stateOf } from <span class="cstat-no" title="statement not covered" >"../lib/roadmap.js";</span>
+&nbsp;
+const NODE_W = <span class="cstat-no" title="statement not covered" >196;</span>
+const NODE_H = <span class="cstat-no" title="statement not covered" >58;</span>
+const FILTERS = <span class="cstat-no" title="statement not covered" >[["ALL", "All"], ["OPEN", "Ready"], ["LEARNING", "Learning"], ["DONE", "Done"]];</span>
+&nbsp;
+function <span class="fstat-no" title="function not covered" >Station(</span>{ data: { topic, state } }) {
+<span class="cstat-no" title="statement not covered" >  return (</span>
+    &lt;div className={`station ${topic.kind} ${state}`} data-level={topic.level}&gt;
+      &lt;Handle type="target" position={Position.Top} /&gt;
+      &lt;span className="station-text"&gt;
+        &lt;strong&gt;{topic.title}&lt;/strong&gt;
+        {topic.kind !== "MAIN" &amp;&amp; topic.startWeek != null &amp;&amp; &lt;small&gt;Week {topic.startWeek}&lt;/small&gt;}
+      &lt;/span&gt;
+      {state === "DONE" &amp;&amp; &lt;Check size={16} strokeWidth={3} aria-label="Done" /&gt;}
+      {state === "SKIPPED" &amp;&amp; &lt;Minus size={16} strokeWidth={3} aria-label="Skipped" /&gt;}
+      {state === "LOCKED" &amp;&amp; &lt;Lock size={14} aria-label="Locked" /&gt;}
+      &lt;Handle type="source" position={Position.Bottom} /&gt;
+    &lt;/div&gt;
+  );
+}
+const nodeTypes = <span class="cstat-no" title="statement not covered" >{ station: Station };</span>
+&nbsp;
+function <span class="fstat-no" title="function not covered" >layout(</span>topics, links) {
+  const g = <span class="cstat-no" title="statement not covered" >new dagre.graphlib.Graph().setGraph({ rankdir: "TB", nodesep: 28, ranksep: 54 }).<span class="fstat-no" title="function not covered" >setDefaultEdgeLabel(()</span> =&gt; (<span class="cstat-no" title="statement not covered" >{})</span>);</span>
+  const ordered = <span class="cstat-no" title="statement not covered" >[...topics].<span class="fstat-no" title="function not covered" >sort((a</span>, <span class="cstat-no" title="statement not covered" >b) =&gt; (a.startWeek ?? 999) - (b.startWeek ?? 999) || a.y - b.y)</span>;</span>
+  const edges = <span class="cstat-no" title="statement not covered" >links.<span class="fstat-no" title="function not covered" >map((l</span>) =&gt; (<span class="cstat-no" title="statement not covered" >{ id: l.id, source: l.fromTopicId, target: l.toTopicId })</span>);</span>
+  // topics with no prerequisite still need a place on the line: chain them in order
+  const hasParent = <span class="cstat-no" title="statement not covered" >new Set(edges.<span class="fstat-no" title="function not covered" >map((e</span>) =&gt; <span class="cstat-no" title="statement not covered" >e.target)</span>);</span>
+<span class="cstat-no" title="statement not covered" >  ordered.<span class="fstat-no" title="function not covered" >forEach((t</span>, i) =&gt; {</span>
+    const prev = <span class="cstat-no" title="statement not covered" >ordered[i - 1];</span>
+<span class="cstat-no" title="statement not covered" >    if (prev &amp;&amp; !hasParent.has(t.id) &amp;&amp; !edges.<span class="fstat-no" title="function not covered" >some((e</span>) =&gt; <span class="cstat-no" title="statement not covered" >e.source === t.id &amp;&amp; e.target === prev.id)</span>)</span>
+<span class="cstat-no" title="statement not covered" >      edges.push({ id: `order-${t.id}`, source: prev.id, target: t.id, className: "suggested" });</span>
+  });
+<span class="cstat-no" title="statement not covered" >  ordered.<span class="fstat-no" title="function not covered" >forEach((t</span>) =&gt; <span class="cstat-no" title="statement not covered" >g.setNode(t.id, { width: NODE_W, height: NODE_H }))</span>;</span>
+<span class="cstat-no" title="statement not covered" >  edges.<span class="fstat-no" title="function not covered" >forEach((e</span>) =&gt; <span class="cstat-no" title="statement not covered" >g.setEdge(e.source, e.target))</span>;</span>
+<span class="cstat-no" title="statement not covered" >  dagre.layout(g);</span>
+  const nodes = <span class="cstat-no" title="statement not covered" >ordered.<span class="fstat-no" title="function not covered" >map((t</span>) =&gt; (<span class="cstat-no" title="statement not covered" >{</span></span>
+    id: t.id, type: "station",
+    position: { x: g.node(t.id).x - NODE_W / 2, y: g.node(t.id).y - NODE_H / 2 },
+    data: { topic: t, state: "OPEN" },
+  }));
+<span class="cstat-no" title="statement not covered" >  return { nodes, edges };</span>
+}
+&nbsp;
+const <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >fileName = (t</span>itle) =&gt; <span class="cstat-no" title="statement not covered" >`${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "roadmap"}-flowchart.png`;</span></span>
+&nbsp;
+function <span class="fstat-no" title="function not covered" >Inner(</span>{ roadmap, progress, theme, onSelect, canTrack }) {
+  const { getNodes, fitView } = <span class="cstat-no" title="statement not covered" >useReactFlow()</span>;
+  const desktop = <span class="cstat-no" title="statement not covered" >useMedia(DESKTOP);</span>
+  const initial = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >useMemo(() =&gt; <span class="cstat-no" title="statement not covered" >l</span>ayout(roadmap.topics, roadmap.topicLinks ?? []),</span> [roadmap]);</span>
+  const [nodes, setNodes, onNodesChange] = <span class="cstat-no" title="statement not covered" >useNodesState(initial.nodes);</span>
+  const [q, setQ] = <span class="cstat-no" title="statement not covered" >useState("");</span>
+  const [filter, setFilter] = <span class="cstat-no" title="statement not covered" >useState("ALL");</span>
+  const [saving, setSaving] = <span class="cstat-no" title="statement not covered" >useState(false);</span>
+  const [note, setNote] = <span class="cstat-no" title="statement not covered" >useState("");</span>
+<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >  useEffect(() =&gt; <span class="cstat-no" title="statement not covered" >s</span>etNodes(initial.nodes),</span> [initial]);</span>
+&nbsp;
+  const links = <span class="cstat-no" title="statement not covered" >roadmap.topicLinks ?? [];</span>
+  const shown = <span class="cstat-no" title="statement not covered" >nodes.<span class="fstat-no" title="function not covered" >map((n</span>) =&gt; {</span>
+    const state = <span class="cstat-no" title="statement not covered" >stateOf(n.data.topic, links, progress);</span>
+    const bucket = <span class="cstat-no" title="statement not covered" >state === "LOCKED" ? "OPEN" : state;</span>
+    const match = <span class="cstat-no" title="statement not covered" >n.data.topic.title.toLowerCase().includes(q.toLowerCase()) &amp;&amp; (filter === "ALL" || filter === bucket);</span>
+<span class="cstat-no" title="statement not covered" >    return { ...n, data: { ...n.data, state }, style: { opacity: match ? 1 : 0.22 } };</span>
+  });
+&nbsp;
+  // Draws every node at full size, however far the screen is zoomed.
+  async function <span class="fstat-no" title="function not covered" >download(</span>) {
+<span class="cstat-no" title="statement not covered" >    setSaving(true); <span class="cstat-no" title="statement not covered" >s</span>etNote("");</span>
+<span class="cstat-no" title="statement not covered" >    try {</span>
+      const all = <span class="cstat-no" title="statement not covered" >getNodes();</span>
+      const bounds = <span class="cstat-no" title="statement not covered" >getNodesBounds(all);</span>
+      const pad = <span class="cstat-no" title="statement not covered" >48;</span>
+      const width = <span class="cstat-no" title="statement not covered" >Math.min(Math.round(bounds.width + pad * 2), 6000);</span>
+      const height = <span class="cstat-no" title="statement not covered" >Math.min(Math.round(bounds.height + pad * 2), 16000);</span>
+      const vp = <span class="cstat-no" title="statement not covered" >getViewportForBounds(bounds, width, height, 0.1, 1.5, 0.04);</span>
+      const el = <span class="cstat-no" title="statement not covered" >document.querySelector(".graph .react-flow__viewport");</span>
+      const dataUrl = <span class="cstat-no" title="statement not covered" >await toPng(el, {</span>
+        width, height, pixelRatio: 2, skipFonts: true,
+        backgroundColor: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim() || "#fff",
+        style: { width: `${width}px`, height: `${height}px`, transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})` },
+      });
+      const a = <span class="cstat-no" title="statement not covered" >document.createElement("a");</span>
+<span class="cstat-no" title="statement not covered" >      a.href = dataUrl; <span class="cstat-no" title="statement not covered" >a</span>.download = fileName(roadmap.title);</span>
+<span class="cstat-no" title="statement not covered" >      document.body.appendChild(a); <span class="cstat-no" title="statement not covered" >a</span>.click(); <span class="cstat-no" title="statement not covered" >a</span>.remove();</span>
+    } catch {
+<span class="cstat-no" title="statement not covered" >      setNote("Couldn’t create the image. Try again.");</span>
+    }
+<span class="cstat-no" title="statement not covered" >    setSaving(false);</span>
+  }
+&nbsp;
+<span class="cstat-no" title="statement not covered" >  return (</span>
+    &lt;&gt;
+      &lt;div className="graph-tools"&gt;
+        &lt;label className="search"&gt;
+          &lt;Search size={18} aria-hidden="true" /&gt;
+          &lt;input type="search" placeholder="Search topics" aria-label="Search topics" value={q} <span class="fstat-no" title="function not covered" >onChange={(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >setQ(e.target.value)} /&gt;</span>
+        &lt;/label&gt;
+        {canTrack &amp;&amp; (
+          &lt;div className="chips filters" role="group" aria-label="Show topics"&gt;
+            {FILTERS.<span class="fstat-no" title="function not covered" >map(([</span>v, l]) =&gt; <span class="cstat-no" title="statement not covered" >&lt;button key={v} className="chip action" aria-pressed={filter === v} <span class="fstat-no" title="function not covered" >onClick={()</span> =&gt; <span class="cstat-no" title="statement not covered" >setFilter(v)}&gt;{l</span>}&lt;/button&gt;)</span>}
+          &lt;/div&gt;
+        )}
+        &lt;button className="icon-btn" aria-label="Fit the whole flowchart on screen" <span class="fstat-no" title="function not covered" >onClick={()</span> =&gt; <span class="cstat-no" title="statement not covered" >fitView({ padding: 0.12, duration: 300 })}&gt;&lt;</span>Maximize2 size={20} /&gt;&lt;/button&gt;
+        &lt;button className="btn tool" disabled={saving} onClick={download}&gt;&lt;Download size={18} aria-hidden="true" /&gt;{saving ? "Saving…" : "Image"}&lt;/button&gt;
+      &lt;/div&gt;
+      {note &amp;&amp; &lt;p className="error" role="alert"&gt;{note}&lt;/p&gt;}
+      &lt;div className="graph"&gt;
+        &lt;ReactFlow
+          nodes={shown} onNodesChange={onNodesChange}
+          edges={initial.edges.<span class="fstat-no" title="function not covered" >map((e</span>) =&gt; (<span class="cstat-no" title="statement not covered" >{ ...e, type: "smoothstep", animated: progress[e.source] === "DONE" &amp;&amp; progress[e.target] === "LEARNING" })</span>)}
+          nodeTypes={nodeTypes} colorMode={theme} nodesConnectable={false} nodesDraggable={false} minZoom={0.15}
+<span class="fstat-no" title="function not covered" >          onNodeClick={(_</span>, n) =&gt; <span class="cstat-no" title="statement not covered" >onSelect(n.id)}</span>
+          fitView fitViewOptions={{ nodes: !desktop ? initial.nodes.slice(0, 3) : initial.nodes.length &gt; 9 ? initial.nodes.slice(0, 6) : undefined, maxZoom: desktop ? 1 : 1.25, padding: desktop ? 0.15 : 0.06 }}
+        &gt;
+          &lt;Background gap={24} /&gt;
+          &lt;Controls showInteractive={false} showFitView={false} position="bottom-left" /&gt;
+          {desktop &amp;&amp; &lt;MiniMap pannable zoomable /&gt;}
+        &lt;/ReactFlow&gt;
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+}
+&nbsp;
+export default function <span class="fstat-no" title="function not covered" >RoadmapGraph(</span>props) {
+<span class="cstat-no" title="statement not covered" >  return &lt;ReactFlowProvider&gt;&lt;Inner {...props} /&gt;&lt;/ReactFlowProvider&gt;;</span>
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2027-01-02T08:48:04.693Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+    </body>
+</html>
+    

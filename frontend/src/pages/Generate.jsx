@@ -7,9 +7,18 @@ import { api } from "../lib/api.js";
 const LEVELS = [["Beginner", "Starting from zero"], ["Intermediate", "Know the basics"], ["Advanced", "Going deeper"]];
 const IDEAS = ["Backend developer", "Data analyst", "UI design", "Cloud engineer"];
 
+// a damaged saved draft must not break the page
+function readDraft() {
+  try {
+    return JSON.parse(sessionStorage.getItem("pathly:draft")) ?? {};
+  } catch {
+    return {};
+  }
+}
+
 export default function Generate() {
   const navigate = useNavigate();
-  const [form, setForm] = useState(() => ({ goal: "", experienceLevel: "Beginner", weeklyHours: 10, durationWeeks: 12, preferences: "", ...JSON.parse(sessionStorage.getItem("pathly:draft") ?? "{}") }));
+  const [form, setForm] = useState(() => ({ goal: "", experienceLevel: "Beginner", weeklyHours: 10, durationWeeks: 12, preferences: "", ...readDraft() }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (name, value) => setForm((f) => ({ ...f, [name]: value }));

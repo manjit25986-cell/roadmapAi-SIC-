@@ -113,6 +113,8 @@ End with one CHECKPOINT: a practical project for this module.
     previous = end;
   }
 
+  if (!topics.length) throw new Error("AI returned an empty roadmap");
+
   const { title, description, tags } = outline.data;
   return { roadmap: { title, description, tags: tags.slice(0, 6), topics }, tokensUsed };
 }

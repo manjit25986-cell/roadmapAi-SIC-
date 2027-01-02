@@ -19,16 +19,25 @@ const authenticate = (required) => async (req, res, next) => {
   if (!token.email) throw new HttpError(403, "An email address is required");
 
   // find the user, or create them on first login
-  res.locals.user = await prisma.user.upsert({
-    where: { firebaseUid: token.uid },
-    update: {},
-    create: {
-      firebaseUid: token.uid,
-      email: token.email,
-      fullName: token.name,
-      photoUrl: token.picture,
-    },
-  });
+  const where = { firebaseUid: token.uid };
+  try {
+    res.locals.user = await prisma.user.upsert({
+      where,
+      update: {},
+      create: {
+        firebaseUid: token.uid,
+        email: token.email,
+        fullName: token.name,
+        photoUrl: token.picture,
+      },
+    });
+  } catch (error) {
+    if (error.code !== "P2002") throw error;
+    // a parallel request created this user first
+    const user = await prisma.user.findUnique({ where });
+    if (!user) throw error;
+    res.locals.user = user;
+  }
 
   next();
 };
