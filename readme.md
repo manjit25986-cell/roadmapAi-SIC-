@@ -70,6 +70,5 @@ cd roadmapAi-SIC-
 
 Set up the [backend](backend/README.md) first, then the [frontend](frontend/README.md).
 
-## Author
 
-Manjit Singh
+# Made with ❤️
