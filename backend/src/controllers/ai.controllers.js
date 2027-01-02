@@ -14,7 +14,7 @@ function createSlug(title) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-  return `${slug}-${randomUUID().slice(0, 8)}`;
+  return `${slug || "roadmap"}-${randomUUID().slice(0, 8)}`;
 }
 
 // Whole number between 1 and max, or the fallback
@@ -33,6 +33,11 @@ export const generateRoadmapController = async (req, res) => {
     // 1. Validate input
     if (!goal || typeof goal !== "string" || !goal.trim()) {
       return res.status(400).json({ success: false, message: "Goal is required" });
+    }
+
+    // same limit as the form's maxLength
+    if (goal.trim().length > 200) {
+      return res.status(400).json({ success: false, message: "Goal must be 200 characters or fewer" });
     }
 
     const hoursPerWeek = toLimit(weeklyHours, 10, 80);
@@ -81,7 +86,7 @@ export const generateRoadmapController = async (req, res) => {
     // 3. Generate with Groq (kept outside any database transaction)
     const { roadmap, tokensUsed } = await generateRoadmap({
       goal: goal.trim(),
-      currentKnowledge: typeof currentKnowledge === "string" ? currentKnowledge.trim() : "",
+      currentKnowledge: typeof currentKnowledge === "string" ? currentKnowledge.trim().slice(0, 1000) : "",
       experienceLevel,
       preferences: typeof preferences === "string" ? preferences.trim().slice(0, 1000) : "",
     });

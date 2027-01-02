@@ -1,0 +1,68 @@
+001|Login|Empty database|GET /me twice|User alice|One user created, same id reused
+002|Auth|None|GET /me without header|No token|401
+003|Auth|None|GET /me with a bad token|forged|401 with message
+004|Auth|None|GET /me with Basic scheme|Basic abc|401
+005|Auth|Account has no email|GET /me|uid without email|403
+006|Auth|Account deleted and re-created in Firebase|Sign in with old uid, then new uid|Same email|New account can sign in
+007|Authorization|Private roadmap|Open as other user, guest, owner|Slug|404, 404, 200
+008|Authorization|Link-only roadmap|Open as guest; list public|Slug|Opens, not listed
+009|Security|Public roadmap|Read as another user|Slug|No email or Firebase id
+010|Authorization|Alice owns roadmap|Bob edits and deletes|Bob token|403 for each
+011|Saving|Private roadmap|Set PUBLIC, list Explore|visibility=PUBLIC|Published and listed
+012|Retrieval|Public tagged roadmap|Search and filter|q, tag|Only matches returned
+013|Retrieval|21 public roadmaps|Fetch two pages|cursor|20 then 1
+014|Validation|Owner signed in|Send invalid values|Short title, bad enum, bad id|400
+015|Error handling|Signed in|POST broken JSON|{bad|400
+016|Database|Roadmap with topics|Delete roadmap|Id|204, children removed
+017|Dashboard|One roadmap for alice|List as alice and bob|None|1 and 0
+018|Saving|Public roadmap|Save twice, make private, unsave|Id|Saved once, hidden, 204
+019|Saving|Public roadmap|Copy as another user|Id|Private copy, new ids
+020|Schedule|Owner signed in|Reschedule valid and invalid|5h/4w, 0h|200, weeks set, 400
+021|Management|Owner signed in|Add, edit, delete topic|Title C|201, 200, 204
+022|Validation|Two roadmaps|Add bad links|Self, duplicate, foreign|400, 409, 400
+023|Edge case|A links to B|Add B to A|Cycle|400
+024|Security|Owner signed in|Add, edit, delete resource|javascript: and https URL|Script URL refused
+025|Progress|Public roadmap|Bob sets status|DONE, MAYBE|Per user, invalid 400
+026|Security|Public roadmap|Search with SQL text|DROP TABLE|Treated as text
+027|API|Server loaded|GET /|None|200
+028|Security|None|Send Origin header|Known and unknown|Only known allowed
+029|Security|None|Inspect headers|GET /roadmaps|Security and rate-limit headers
+030|AI|Guest|Request generation|Goal|401, AI not called
+031|Validation|Signed in|Send invalid goals|Empty, spaces, number, none|400
+032|AI, Database|AI mocked|Generate|Learn Node|201, all rows saved, request COMPLETED
+033|AI|AI mocked|Generate with little time|2h x 2 weeks|Plan lengthened, UNREALISTIC
+034|Error handling|AI throws|Generate|Error text|500, FAILED, no detail leaked
+035|Error handling|AI returns 429|Generate|429|429
+036|Error handling|First AI reply invalid|Generate|not json|Retried, 201
+037|Limits|Limit 3|5 parallel requests|New user|3 succeed, 2 get 429
+038|Validation|Signed in|Generate with huge goal|5000 characters|400
+039|Edge case|AI returns no modules|Generate|Empty list|500, nothing saved
+040|Edge case|Non-Latin title|Generate|Hindi title|Slug starts with letter or digit
+041|Schedule|None|Schedule 4 chained topics|10h, 3 weeks|Order kept, hours not cut
+042|Edge case|None|Schedule empty and cyclic input|[] and loop|No crash
+043|Registration|New user, parallel request wins|GET /me|Simulated P2002|200, one user
+044|Frontend logic|None|Order topics|Chain and cycle|Prerequisites first
+045|Frontend logic|Linked topics|Compute state|Progress|Locked then open
+046|Frontend logic|Linked topics|Next topic and percent|Progress|b, 50%
+047|Frontend logic|Topics with weeks|Build sections|Weeks 1-3|Correct groups
+048|API client|Signed in (mock)|POST|Token|Bearer token and JSON sent
+049|API client|fetch mocked|Receive errors and 204|400, 500, 204|Readable errors, null
+050|Login|Firebase mocked|Submit sign in|Email, password|Firebase called
+051|Registration|Firebase mocked|Create account|Email, password|Firebase called
+052|Invalid credentials|Firebase rejects|Sign in|Wrong password|Clear message
+053|Validation|Empty email|Click forgot password|None|Asks for email
+054|AI, Errors|API rejects|Submit form|Learn Node|Error shown
+055|Edge case|Corrupted draft stored|Open Create page|{broken|Page opens
+056|Dashboard|API mocked|Open dashboard|1 roadmap|Title listed
+057|UI|Empty list|Render|[]|Empty message
+058|UI|Scheduled topic|Click topic in plan|Week 1|Topic opened
+059|Error handling|Save fails|Click Public|403 message|Choice rolled back
+060|Security|AI mocked|Send huge extra text|20000 characters|Capped before sending
+061|Login (live)|Real Firebase project|Sign in with email and Google|Test account|Signed in
+062|AI (live)|Real Groq key|Generate on staging|Real goal|Useful roadmap within limits
+063|E2E|Deployed site|Register, generate, save, share|Test account|Flow completes
+064|UI|Real phone|Check layouts and themes|Phone|No overlap
+065|PWA|Deployed site|Install and open offline|Phone|Installs; offline banner
+066|Database|Neon staging branch|Run migrations and smoke test|Staging only|Succeeds
+067|Performance|Staging|Load test public list|Concurrent users|Acceptable latency
+068|CI|Pushed branch|Run GitHub Actions|Push|Both jobs pass

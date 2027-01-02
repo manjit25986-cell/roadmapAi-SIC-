@@ -76,6 +76,19 @@ export async function addLink(id, userId, data) {
     throw new HttpError(400, "Both topics must belong to this roadmap");
   }
 
+  // refuse a link whose target already leads back to its source
+  const links = await prisma.topicLink.findMany({ where: { roadmapId: id } });
+  const from = fromTopicId.toLowerCase();
+  const queue = [toTopicId.toLowerCase()];
+  const seen = new Set();
+  while (queue.length) {
+    const current = queue.pop();
+    if (current === from) throw new HttpError(400, "This link would create a circular prerequisite");
+    if (seen.has(current)) continue;
+    seen.add(current);
+    queue.push(...links.filter((l) => l.fromTopicId === current).map((l) => l.toTopicId));
+  }
+
   // a duplicate link fails the unique index and is answered with 409
   return prisma.topicLink.create({ data: { roadmapId: id, fromTopicId, toTopicId } });
 }

@@ -1,0 +1,302 @@
+{
+ "TC-030": {
+  "title": "TC-030 requires sign-in and never calls the AI for guests",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-031": {
+  "title": "TC-031 requires a goal",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-032": {
+  "title": "TC-032 saves topics, links, resources and tags, and records the request",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-033": {
+  "title": "TC-033 lengthens the plan and reports feasibility when time is short",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-034": {
+  "title": "TC-034 marks the request FAILED and hides details when the AI fails",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-035": {
+  "title": "TC-035 passes on an AI rate limit as 429",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-036": {
+  "title": "TC-036 retries an unusable AI reply",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-037": {
+  "title": "TC-037 enforces the daily limit, even for parallel requests",
+  "status": "failed",
+  "error": "AssertionError: expected [] to have a length of 2 but got +0"
+ },
+ "TC-038": {
+  "title": "TC-038 rejects a goal longer than the 200 characters the form allows",
+  "status": "failed",
+  "error": "AssertionError: expected 201 to be 400 // Object.is equality"
+ },
+ "TC-039": {
+  "title": "TC-039 does not save an empty roadmap",
+  "status": "failed",
+  "error": "AssertionError: expected 201 to be 500 // Object.is equality"
+ },
+ "TC-040": {
+  "title": "TC-040 builds a clean slug for a non-Latin title",
+  "status": "failed",
+  "error": "AssertionError: expected '-dfc5ff9e' to match /^[a-z0-9]/"
+ },
+ "TC-060": {
+  "title": "TC-060 caps the extra text sent to the AI",
+  "status": "failed",
+  "error": "AssertionError: expected 20097 to be less than 3000"
+ },
+ "TC-001": {
+  "title": "TC-001 creates the user on first login and reuses it afterwards",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-002": {
+  "title": "TC-002 rejects a request without a token",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-003": {
+  "title": "TC-003 rejects an invalid token",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-004": {
+  "title": "TC-004 rejects a non-Bearer header",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-005": {
+  "title": "TC-005 rejects an account without an email",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-043": {
+  "title": "TC-043 signs a new user in when a parallel request created the account first",
+  "status": "failed",
+  "error": "AssertionError: expected 409 to be 200 // Object.is equality"
+ },
+ "TC-006": {
+  "title": "TC-006 [KNOWN BUG-006] lets a re-created account with the same email sign in",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-007": {
+  "title": "TC-007 hides a private roadmap from other users and guests",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-008": {
+  "title": "TC-008 lets anyone open a link-only roadmap but does not list it",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-009": {
+  "title": "TC-009 never exposes the creator's email or Firebase id",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-010": {
+  "title": "TC-010 stops a non-owner from editing or deleting",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-011": {
+  "title": "TC-011 owner publishes a roadmap and it appears in Explore",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-012": {
+  "title": "TC-012 searches by title and filters by tag",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-013": {
+  "title": "TC-013 paginates the public list 20 at a time",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-014": {
+  "title": "TC-014 rejects invalid input with 400",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-015": {
+  "title": "TC-015 rejects malformed JSON with 400",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-016": {
+  "title": "TC-016 deletes a roadmap together with its topics and links",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-017": {
+  "title": "TC-017 lists the signed-in user's own roadmaps",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-018": {
+  "title": "TC-018 saves and unsaves, and hides a saved map that turns private",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-019": {
+  "title": "TC-019 copies a public roadmap as a private copy with new ids",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-020": {
+  "title": "TC-020 reschedules for the owner and validates the numbers",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-021": {
+  "title": "TC-021 adds, edits and removes a topic",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-022": {
+  "title": "TC-022 rejects self links, duplicate links and foreign topics",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-023": {
+  "title": "TC-023 rejects a link that would create a circular prerequisite",
+  "status": "failed",
+  "error": "AssertionError: expected 201 to be 400 // Object.is equality"
+ },
+ "TC-024": {
+  "title": "TC-024 manages resources and rejects non-web URLs",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-025": {
+  "title": "TC-025 keeps progress per user",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-026": {
+  "title": "TC-026 treats SQL in a search as plain text",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-027": {
+  "title": "TC-027 answers the health check",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-028": {
+  "title": "TC-028 allows only known origins",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-029": {
+  "title": "TC-029 sends security headers and a rate-limit policy",
+  "status": "failed",
+  "error": "AssertionError: expected undefined to be 'nosniff' // Object.is equality"
+ },
+ "TC-041": {
+  "title": "TC-041 keeps prerequisite order and never cuts hours",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-042": {
+  "title": "TC-042 handles an empty list and a cycle without crashing",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-044": {
+  "title": "TC-044 orders prerequisites first and survives a cycle",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-045": {
+  "title": "TC-045 locks a topic until its prerequisite is done",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-046": {
+  "title": "TC-046 picks the next topic and counts progress without headings",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-047": {
+  "title": "TC-047 builds sections and week ranges",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-048": {
+  "title": "TC-048 sends the Firebase token and JSON body",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-049": {
+  "title": "TC-049 turns API errors into readable messages",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-050": {
+  "title": "TC-050 signs in with email and password",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-051": {
+  "title": "TC-051 registers a new account",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-052": {
+  "title": "TC-052 explains wrong credentials",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-053": {
+  "title": "TC-053 asks for an email before a password reset",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-054": {
+  "title": "TC-054 submits the roadmap form and shows the server's error",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-055": {
+  "title": "TC-055 still opens the form when the saved draft is corrupted",
+  "status": "failed",
+  "error": "SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+ },
+ "TC-056": {
+  "title": "TC-056 lists the user's roadmaps on the dashboard",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-057": {
+  "title": "TC-057 shows an empty message",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-058": {
+  "title": "TC-058 shows the weekly plan and opens a topic",
+  "status": "passed",
+  "error": ""
+ },
+ "TC-059": {
+  "title": "TC-059 rolls visibility back when saving fails",
+  "status": "passed",
+  "error": ""
+ }
+}
